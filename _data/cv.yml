@@ -1,0 +1,31 @@
+cv:
+  name: Daniel Chang
+  label: "[Undergraduate, School]"
+  email: you@example.com
+  location: "[City, State]"
+  image: ""
+  summary: "[One-line summary]"
+
+  social_networks:
+    - network: GitHub
+      username: djchang1234
+
+  sections:
+    Education:
+      - institution: "[School]"
+        location: "[City, State]"
+        area: "[Major]"
+        studyType: A.B.
+        start_date: "[Year]"
+        end_date: "[Year]"
+        highlights:
+          - "[Relevant coursework, honors]"
+
+    Experience:
+      - company: "[Company]"
+        position: "[Role]"
+        location: "[City]"
+        start_date: "[Date]"
+        end_date: "[Date]"
+        highlights:
+          - "[What you did and the result]"

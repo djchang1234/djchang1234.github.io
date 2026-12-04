@@ -1,0 +1,22 @@
+---
+layout: post
+title: "TICKER: one-line thesis"
+date: 2026-12-01
+description: One or two sentences that show up in the post list and link previews.
+tags: TICKER equity-research
+categories: equities
+---
+
+**Position:** Long TICKER / No position / Short TICKER · **Price when written:** $000.00 on 2026-12-01
+
+## The business
+
+## The thesis
+
+## Risks
+
+## Valuation
+
+---
+
+_Not investment advice. I may hold positions in securities I write about; each post says what I hold._

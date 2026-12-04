@@ -1,0 +1,29 @@
+# Research page content. Edit freely; the page updates on rebuild.
+# Images are filler (picsum.photos) until you replace them with your own.
+
+agenda:
+  - title: Factor models and anomalies
+    question: "[e.g. Which documented anomalies survive trading costs and post-publication decay?]"
+    img: https://picsum.photos/id/1018/800/450
+    status: Reading
+  - title: Intermediary asset pricing
+    question: "[e.g. How do bank and broker-dealer balance sheets drive risk premia? Ties into FIG.]"
+    img: https://picsum.photos/id/1067/800/450
+    status: Idea
+  - title: Private credit and the cost of capital
+    question: "[e.g. What happens to pricing and spreads when lending moves from banks to private funds?]"
+    img: https://picsum.photos/id/1043/800/450
+    status: Idea
+
+now:
+  - text: Evercore (EVR) long pitch, $395 price target.
+    link: /research/evercore/
+  - text: Building a stock-pairing tool and a Markowitz portfolio optimizer.
+    link: /tools/
+  - text: "[What you're reading right now]"
+  - text: "[A class or project you're focused on]"
+
+philosophy:
+  - "[How you think about markets, in two or three sentences. e.g. Prices are mostly right, so an edge has to come from a specific, testable reason the market is wrong.]"
+  - "[What you look for in an idea. e.g. A variant view I can state in one line, a data point that will prove it right or wrong, and a margin of safety if I'm wrong.]"
+  - "[What you avoid. e.g. Stories without numbers; numbers without a mechanism.]"
