@@ -1,10 +1,10 @@
 cv:
   name: Daniel Chang
-  label: "[Undergraduate, School]"
-  email: you@example.com
-  location: "[City, State]"
+  label: Undergraduate, Harvard University
+  email: djchang@college.harvard.edu
+  location: Cambridge, MA
   image: ""
-  summary: "[One-line summary]"
+  summary: Applied Mathematics and Economics at Harvard. Equity research and asset pricing.
 
   social_networks:
     - network: GitHub
@@ -12,20 +12,85 @@ cv:
 
   sections:
     Education:
-      - institution: "[School]"
-        location: "[City, State]"
-        area: "[Major]"
-        studyType: A.B.
-        start_date: "[Year]"
-        end_date: "[Year]"
+      - institution: Harvard University
+        location: Cambridge, MA
+        area: Applied Mathematics and Economics
+        studyType: A.B. candidate
+        start_date: 2026-09
+        end_date: 2030-05
         highlights:
-          - "[Relevant coursework, honors]"
+          - "Coursework: Math 22a, Econ 1011a, The Economist's World View, Computer Science 50"
+      - institution: University of Chicago
+        location: Chicago, IL
+        area: Dual enrollment, Mathematics and Booth School of Business
+        studyType: Non-degree
+        start_date: 2024-09
+        end_date: 2026-06
+        highlights:
+          - "GPA: 3.92"
+          - "Coursework: Introductory Finance (BUSN 35001), New Venture Strategy (BUSN 34102), Business Statistics (BUSN 41000), Mathematical Methods for the Physical Sciences I and II (Math 18300, 18400)"
+      - institution: University of Chicago Laboratory Schools
+        location: Chicago, IL
+        area: High school
+        studyType: Diploma
+        start_date: 2023-09
+        end_date: 2026-06
+        highlights:
+          - "GPA: 4.0. National Merit Scholar"
+          - "All-School President, Model UN Secretary General, Maroon Key Society Co-Chair, Yearbook Editor-in-Chief, Golf Team Captain"
+          - "National Finalist, Harvard Crimson Global Case Competition"
 
     Experience:
-      - company: "[Company]"
-        position: "[Role]"
-        location: "[City]"
-        start_date: "[Date]"
-        end_date: "[Date]"
+      - company: Harvard Undergraduate Capital Partners
+        position: Incoming Analyst
+        location: Cambridge, MA
+        date: Incoming
+        end_date: present
+      - company: Ariel Investments
+        position: May Project Intern
+        location: Chicago, IL
+        date: 2026-05
         highlights:
-          - "[What you did and the result]"
+          - Built three-statement models and DCFs on FactSet to value investment candidates
+          - Pitched two stocks to the investment committee and senior portfolio managers; the firm bought both for its portfolio ($10B AUM)
+          - Analyzed financials, industry trends, and competitive positioning in investment banking and advisory to support a buy-side thesis
+      - company: Booth School of Business, Roman Family Center for Decision Making
+        position: Research Assistant
+        location: Chicago, IL
+        start_date: 2025-08
+        end_date: 2026-09
+        highlights:
+          - Recruited and onboarded 2,000+ participants for behavioral economics studies
+          - Designed and ran an independent research project on Buy Now, Pay Later adoption; invited to continue the research at the Center
+          - Led development of an interactive research exhibit for a museum installation
+      - company: University of Chicago, Department of Economics
+        position: Research Assistant to Professor Ali Hortaçsu
+        location: Chicago, IL
+        start_date: 2024-08
+        end_date: 2026-06
+        highlights:
+          - Cleaned and organized a 4M+ line dataset in Stata for research on insurers' money market fund holdings
+          - Used the OpenAI API to speed up data cleaning for a conference-presented paper
+          - Ran exploratory analysis of trends in insurers' MMF allocations
+      - company: Center for the Economics of Human Development
+        position: Summer Intern (Prof. James Heckman)
+        location: Chicago, IL
+        start_date: 2024-06
+        end_date: 2024-08
+        highlights:
+          - Supported research operations, academic publications, and public-facing research initiatives
+          - Formatted papers for submission in LaTeX; screened abstracts for literature reviews
+
+    Leadership:
+      - bullet: "**All-School President**, UChicago Laboratory Schools Student Council (2025–2026). Founded a 29-member sustainability council whose recycling initiative installed 40 bins campus-wide; drafted and passed 9 bills on sustainability and student life; organized the three largest dances in school history."
+
+    Athletics:
+      - bullet: "**Competitive golfer and independent coach.** Two-time state qualifier, ranked as high as 3rd in Illinois, recruited by collegiate programs. Coached younger competitive golfers, including the #1 ranked player in Illinois."
+
+    Skills:
+      - name: Technical
+        keywords: [Excel financial modeling, FactSet (Core Training), Stata, R, LaTeX]
+      - name: Languages
+        keywords: [Korean (bilingual), Spanish (professional working)]
+      - name: Interests
+        keywords: [Golf, pickleball, fantasy football]

@@ -15,7 +15,7 @@ This is a personal site made from the template, not the al-folio starter repo it
 | Blog posts (equity write-ups) | `_posts/YYYY-MM-DD-slug.md`; template in `_posts/_template-equity-note.md.txt` |
 | Projects | `_projects/N_slug.md` (`category`: finance or software; `importance` sets order) |
 | Email / GitHub / LinkedIn / CV link icons | `_data/socials.yml` |
-| CV page content | `_data/cv.yml` (page is hidden until filled: `nav: false` in `_pages/cv.md`) |
+| CV page content | `_data/cv.yml`, written from Daniel's résumé (Dec 2026). Leave off home address and phone number; it's a public site |
 | GitHub repos page | `_data/repositories.yml` |
 | Photo | `assets/img/prof_pic.jpg`, then set `image: prof_pic.jpg` in `_pages/about.md` |
 | Investment memos (Research tab cards + own page at /research/<name>/) | `_memos/<name>.md`; copy `_memos/evercore.md` (front matter: ticker, rec, price, target, upside, date, summary, img) |
