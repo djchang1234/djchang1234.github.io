@@ -8,7 +8,7 @@ categories: notes
 thumbnail: https://picsum.photos/id/180/600/400
 ---
 
-[Replace this with your first post. A few ideas for what to cover:]
+I've pitched stocks to an investment committee and worked on research about how institutions hold cash. Writing is how I make sure I actually understand an idea, so this blog is where I'll work through the companies and questions I'm thinking about.
 
 ## What this is
 

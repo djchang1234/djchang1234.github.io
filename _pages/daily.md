@@ -19,10 +19,10 @@ nav_order: 4
     <div class="daily-body">
       {% if d.img %}<img src="{{ d.img }}" alt="" loading="lazy">{% endif %}
       <div class="daily-cols">
-        <div>
+        {% if d.thankful and d.thankful.size > 0 %}<div>
           <h3>Thankful for</h3>
           <ul>{% for t in d.thankful %}<li>{{ t }}</li>{% endfor %}</ul>
-        </div>
+        </div>{% endif %}
         <div>
           <h3>Writing about</h3>
           <p>{{ d.writing }}</p>

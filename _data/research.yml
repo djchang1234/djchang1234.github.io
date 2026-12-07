@@ -2,28 +2,28 @@
 # Images are filler (picsum.photos) until you replace them with your own.
 
 agenda:
-  - title: Factor models and anomalies
-    question: "[e.g. Which documented anomalies survive trading costs and post-publication decay?]"
+  - title: Insurers and money market funds
+    question: How do insurance companies decide how much cash to hold in money market funds, and what does that demand do to short-term funding markets? Grew out of my research assistant work with Professor Ali Hortaçsu.
     img: https://picsum.photos/id/1018/800/450
-    status: Reading
-  - title: Intermediary asset pricing
-    question: "[e.g. How do bank and broker-dealer balance sheets drive risk premia? Ties into FIG.]"
+    status: Ongoing
+  - title: Buy Now, Pay Later
+    question: Who adopts BNPL, and what does it say about how households price short-term credit? I designed and ran a study on this at Booth's Center for Decision Making.
     img: https://picsum.photos/id/1067/800/450
-    status: Idea
-  - title: Private credit and the cost of capital
-    question: "[e.g. What happens to pricing and spreads when lending moves from banks to private funds?]"
+    status: Study run
+  - title: Factor models and anomalies
+    question: Which documented return anomalies survive trading costs and post-publication decay?
     img: https://picsum.photos/id/1043/800/450
-    status: Idea
+    status: Reading
 
 now:
   - text: Evercore (EVR) long pitch, $395 price target.
     link: /research/evercore/
   - text: Building a stock-pairing tool and a Markowitz portfolio optimizer.
     link: /tools/
-  - text: "[What you're reading right now]"
-  - text: "[A class or project you're focused on]"
+  - text: Starting as an analyst at Harvard Undergraduate Capital Partners.
+  - text: "This term: Math 22a, Econ 1011a, and CS50."
 
 philosophy:
-  - "[How you think about markets, in two or three sentences. e.g. Prices are mostly right, so an edge has to come from a specific, testable reason the market is wrong.]"
-  - "[What you look for in an idea. e.g. A variant view I can state in one line, a data point that will prove it right or wrong, and a margin of safety if I'm wrong.]"
-  - "[What you avoid. e.g. Stories without numbers; numbers without a mechanism.]"
+  - Start with the business, then the model. At Ariel I learned to build the three statements and the DCF myself before forming a view, so the price target comes from the numbers rather than the other way around.
+  - An idea has to be one I can defend in front of an investment committee in a few sentences, with a clear reason the market is wrong and a number that will show whether I'm right.
+  - Research taught me to respect the data. Cleaning a four-million-row dataset is most of the work, and most mistakes come from skipping it.

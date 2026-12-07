@@ -11,7 +11,6 @@ upside: "+37%"
 date: 2026-11-25
 summary: The Street models Evercore off next year's deal count. We model the bankers it already has, and get 2028 revenue 11% above consensus.
 img: https://picsum.photos/id/1031/1200/600
-team: "[teammates]"
 ---
 
 <img class="memo-hero" src="{{ page.img }}" alt="">
@@ -23,7 +22,7 @@ team: "[teammates]"
   <div><span>Upside</span><strong>+37%</strong></div>
 </div>
 
-_Team pitch with {{ page.team }}. Summary of our deck; the full deck is available on request._
+_Team pitch. Summary of our deck; the full deck is available on request._
 
 ## Thesis
 

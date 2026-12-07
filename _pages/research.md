@@ -26,7 +26,7 @@ nav_order: 1
   <div class="card-x card-x-empty">
     <div class="card-x-body">
       <h3>Next memo</h3>
-      <p>[Your next idea goes here. Copy <code>_memos/evercore.md</code> to start.]</p>
+      <p>Coming soon.</p>
     </div>
   </div>
 </div>
