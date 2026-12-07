@@ -56,6 +56,8 @@ on:
       - "!docs/INSTALL.md"
       - "!README.md"
   workflow_dispatch:
+  schedule:
+    - cron: "30 23 * * 1-5" # weekdays after US market close: refresh optimizer prices
 
 permissions:
   contents: write
@@ -77,6 +79,11 @@ jobs:
         with:
           python-version: "3.13"
           cache: "pip" # caching pip dependencies
+      - name: Refresh optimizer prices 📈
+        if: github.event_name != 'pull_request'
+        run: |
+          pip3 install yfinance pandas lxml
+          python3 scripts/fetch_prices.py || echo "::warning::Price refresh failed; using the committed snapshot"
       - name: Setup Node 🧰
         uses: actions/setup-node@v7
         with:

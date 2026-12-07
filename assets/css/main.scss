@@ -579,3 +579,149 @@ a.card-x:hover {
     height: 160px;
   }
 }
+
+/* optimizer v2 (real data) */
+.opt-label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--pop-accent-soft);
+  font-size: 0.95rem;
+}
+.chip small {
+  color: #555;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip button {
+  border: 0;
+  background: transparent;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 0.35rem;
+  cursor: pointer;
+  color: #333;
+  border-radius: 50%;
+}
+.chip button:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+.opt-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.2rem;
+  margin-top: 0.9rem;
+  align-items: flex-end;
+}
+.opt-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.92rem;
+  color: #444;
+  margin: 0;
+}
+.opt-settings select,
+.opt-settings input[type="number"] {
+  font-size: 1rem;
+  padding: 0.35rem 0.5rem;
+  border: 1.5px solid #000;
+  border-radius: 8px;
+  background: #fff;
+}
+.opt-settings input[type="number"] {
+  width: 5.5rem;
+}
+.opt-settings select:disabled {
+  opacity: 0.4;
+}
+.opt-settings .opt-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  padding-bottom: 0.45rem;
+}
+.opt-summary {
+  margin: 1rem 0;
+}
+.cmp-min {
+  background: var(--pop-long-soft);
+}
+.cmp-eq {
+  background: #f3effd;
+}
+.opt-steps .opt-card canvas {
+  width: 100%;
+  display: block;
+}
+.opt-table-wrap {
+  overflow-x: auto;
+}
+.opt-table td.pos {
+  color: var(--pop-long);
+}
+.opt-table td.neg {
+  color: #b42318;
+}
+.wfill.neg {
+  background: #b42318;
+}
+.opt-btn,
+.opt-mini {
+  border: 0;
+  border-radius: 8px;
+  background: var(--pop-accent);
+  color: #fff;
+  cursor: pointer;
+}
+.opt-btn {
+  font-size: 1.02rem;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0.6rem;
+}
+.opt-mini {
+  font-size: 0.85rem;
+  padding: 0.2rem 0.6rem;
+}
+.lg-eq {
+  background: #7c3aed;
+  border-radius: 50%;
+}
+.lg-dot {
+  background: #111;
+  border-radius: 50%;
+  transform: scale(0.7);
+}
+#smlChart {
+  margin-top: 0.4rem;
+}
+#optAdd input {
+  width: 16rem;
+  max-width: 100%;
+  text-transform: none;
+  font-weight: normal;
+}
+@media (max-width: 700px) {
+  .cmp {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 0.2rem;
+  }
+  .cmp > span {
+    grid-column: 1 / -1;
+  }
+}

@@ -21,7 +21,7 @@ This is a personal site made from the template, not the al-folio starter repo it
 | Investment memos (Research tab cards + own page at /research/<name>/) | `_memos/<name>.md`; copy `_memos/evercore.md` (front matter: ticker, rec, price, target, upside, date, summary, img) |
 | Research agenda, "working on now", philosophy | `_data/research.yml` |
 | Daily entries (thankful for / writing about) | `_daily/YYYY-MM-DD.md` (front matter: `date`, `thankful` list, `writing`, optional `img`) |
-| Portfolio optimizer demo (Tools tab) | `_pages/tools.md` + `assets/js/optimizer.js` (illustrative data in `UNIVERSE`; not real prices) |
+| Portfolio optimizer (Tools tab): CAPM betas + Markowitz frontier on real data | `_pages/tools.md` + `assets/js/optimizer.js`; data `assets/data/prices.json` built by `scripts/fetch_prices.py` (yfinance: S&P 500 + `EXTRAS`, weekly returns, 5 years). `deploy.yml` reruns it every weekday at 23:30 UTC before building; if Yahoo fails it keeps the committed snapshot. To add tickers outside the S&P 500, add them to `EXTRAS`. |
 | Black & white + Times New Roman styling, plus the "poppy" layer (cards, pills, one blue accent) | bottom block of `assets/css/main.scss` (the rest is a copy of `al_folio_core`'s file) |
 
 ## How to handle common requests
