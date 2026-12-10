@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DC">
-  <g style="isolation:isolate" font-family="Times New Roman, Times, serif" font-weight="700" font-size="50" text-anchor="middle">
-    <rect width="64" height="64" fill="#fff"/>
-    <text x="25" y="49" fill="#fff" style="mix-blend-mode:difference">D</text>
-    <text x="39" y="49" fill="#fff" style="mix-blend-mode:difference">C</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DC"><rect width="64" height="64" fill="#000"/><text x="32" y="44" font-family="Times New Roman, Times, serif" font-weight="700" font-size="32" letter-spacing="-0.5" fill="#fff" text-anchor="middle">DC</text></svg>

@@ -45,7 +45,7 @@
 
     <!-- JavaScripts -->
     {% include scripts.liquid %}
-    <script src="{{ '/assets/js/home.js' | relative_url }}" defer></script>
-    <script src="{{ '/assets/js/lab.js' | relative_url }}" defer></script>
+    <script src="{{ '/assets/js/home.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+    <script src="{{ '/assets/js/lab.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
   </body>
 </html>

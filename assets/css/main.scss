@@ -1256,3 +1256,39 @@ html.bgflow .tabs-bar button:hover:not([aria-selected="true"]):not([aria-pressed
 .about-tabs .h-about-body { grid-template-columns: minmax(260px, 40%) 1fr; }
 .liquid { cursor: crosshair; }
 html.bgflow #navbar { opacity: 1 !important; }
+
+// ---------- Résumé-style Experience / Education tabs ----------
+.resume { max-width: 58rem; margin: 0 auto; padding: .4rem 0; }
+.rs-item { padding: 1.1rem 0 1rem; border-top: 1px solid #111; }
+.rs-item:first-child { border-top: 2px solid #111; }
+.rs-item header { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5rem; row-gap: .1rem; align-items: baseline; }
+.rs-item h4 { margin: 0; font-size: 1.2rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.rs-item em { font-size: 1.02rem; }
+.rs-loc, .rs-date { text-align: right; font-size: .98rem; white-space: nowrap; }
+.rs-date { font-style: italic; color: #444; }
+.rs-item ul { margin: .55rem 0 0; padding-left: 1.2rem; }
+.rs-item li { font-size: 1rem; line-height: 1.5; margin-bottom: .2rem; }
+.rs-item li::marker { color: #111; }
+@media (max-width: 700px) {
+  .rs-item header { grid-template-columns: 1fr; }
+  .rs-loc, .rs-date { text-align: left; }
+}
+
+// Dark end of the scroll: contact and footer sit on black
+html.bgflow .h-contact, html.bgflow .h-contact p, html.bgflow .h-contact a, html.bgflow .h-contact .h-foot-name { color: #fff !important; }
+html.bgflow .h-contact .h-label { color: #fff; border-color: #444; }
+html.bgflow footer, html.bgflow footer a { color: #aaa !important; border-top-color: #333 !important; }
+
+// Record: easier to read on black
+.h-record .b-cell p, .h-record .b-of { color: #e8e8e8; font-size: 1.05rem; line-height: 1.45; }
+.h-record .b-cell strong { color: #fff; }
+.h-record .b-hatch { background: repeating-linear-gradient(-45deg, transparent 0 11px, #262626 11px 12px); }
+.h-record .b-cell:not(.b-hatch):not(.b-star):hover { background: #1d1d1d; }
+.h-record .b-big strong { color: #fff; }
+html.bg-dark .h-now, html.bg-dark .h-now *, html.bg-dark .h-now .h-label { color: #e6e6e6 !important; }
+html.bg-dark .h-now .h-label, html.bg-dark .h-news li { border-color: #444 !important; }
+html.bg-dark #navbar .nav-link, html.bg-dark #navbar .navbar-brand, html.bg-dark #navbar a, html.bg-dark #navbar .fa-solid, html.bg-dark #navbar button { color: #e6e6e6 !important; }
+html.bg-dark #navbar, html.bg-dark #navbar .nav-cv { border-color: #444 !important; }
+html.bg-dark .brand-logo img { box-shadow: 0 0 0 1px #fff; }
+html.bg-dark .navbar-toggler .icon-bar, html.bg-dark .navbar-toggler span { background-color: #e6e6e6 !important; }
+html.bgflow body, html.bgflow #navbar, html.bgflow footer { transition: background-color .2s linear; }

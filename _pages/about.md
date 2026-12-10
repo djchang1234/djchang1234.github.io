@@ -69,7 +69,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section class="h-about" id="about" data-bg="#f6f1e8">
+<section class="h-about" id="about" data-bg="#f7f7f7">
   <span id="experience" class="anchor-alias" aria-hidden="true"></span>
   <div class="h-label">About</div>
   {% assign S = site.data.cv.cv.sections %}
@@ -102,37 +102,30 @@ latest_posts:
         </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-work" aria-labelledby="tb-work" hidden>
-        {% assign t0 = 2024 | times: 12 | plus: 5 %}{% assign t1 = 2027 | times: 12 | plus: 0 %}{% assign span = t1 | minus: t0 %}
-        {% assign nowm = site.time | date: "%Y" | times: 12 | plus: 0 %}{% assign nowmm = site.time | date: "%m" | plus: 0 | minus: 1 %}{% assign nowm = nowm | plus: nowmm %}
-  <div class="tl">
-        <div class="tl-axis">{% for y in (2025..2026) %}{% assign m = y | times: 12 | minus: t0 %}<span style="left: {{ m | times: 100.0 | divided_by: span }}%">{{ y }}</span>{% endfor %}</div>
+        <div class="resume">
         {% for e in S.Experience %}
-          {% if e.date %}{% assign sd = e.date %}{% assign ed = e.date %}{% else %}{% assign sd = e.start_date %}{% assign ed = e.end_date %}{% endif %}
-          {% assign sm = sd | slice: 0, 4 | times: 12 | plus: 0 %}{% assign smo = sd | slice: 5, 2 | plus: 0 | minus: 1 %}{% assign sm = sm | plus: smo %}
-          {% if ed == "present" %}{% assign em = nowm %}{% else %}{% assign em = ed | slice: 0, 4 | times: 12 | plus: 0 %}{% assign emo = ed | slice: 5, 2 | plus: 0 %}{% assign em = em | plus: emo %}{% endif %}
-          {% assign left = sm | minus: t0 | times: 100.0 | divided_by: span %}{% assign width = em | minus: sm | times: 100.0 | divided_by: span %}
-          <div class="tl-row reveal">
-            <div class="tl-name"><strong>{{ e.company | split: " (" | first | split: "," | first }}</strong><span>{{ e.position | split: "," | first | split: " (" | first }}</span></div>
-            <div class="tl-track"><i class="tl-bar{% if ed == 'present' %} now{% endif %}" style="left: {{ left }}%; width: max(10px, {{ width }}%)" title="{{ e.highlights | first }}"></i></div>
-          </div>
+          <article class="rs-item">
+            <header>
+              <h4>{{ e.company }}</h4><span class="rs-loc">{{ e.location }}</span>
+              <em>{{ e.position }}</em><span class="rs-date">{% if e.date %}{{ e.date | append: "-01" | date: "%B %Y" }}{% else %}{{ e.start_date | append: "-01" | date: "%B %Y" }} – {% if e.end_date == "present" %}Present{% else %}{{ e.end_date | append: "-01" | date: "%B %Y" }}{% endif %}{% endif %}</span>
+            </header>
+            <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+          </article>
         {% endfor %}
-      </div>
-              <ol class="roles">
-        {% for e in S.Experience %}
-          <li>
-            <div class="rl-when">{% if e.date %}{{ e.date | append: "-01" | date: "%b %Y" }}{% else %}{{ e.start_date | append: "-01" | date: "%b %Y" }} – {% if e.end_date == "present" %}now{% else %}{{ e.end_date | append: "-01" | date: "%b %Y" }}{% endif %}{% endif %}</div>
-            <div><strong>{{ e.company }}</strong> <em>{{ e.position }}</em>
-              <ul>{% for h in e.highlights limit: 2 %}<li>{{ h }}</li>{% endfor %}</ul></div>
-          </li>
-        {% endfor %}
-        </ol>
+        </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-edu" aria-labelledby="tb-edu" hidden>
-        <ol class="tab-rows">
+        <div class="resume">
         {% for e in S.Education %}
-          <li><span class="tr-when">{{ e.start_date | slice: 0, 4 }}–{{ e.end_date | slice: 0, 4 }}</span><strong>{{ e.institution }}</strong><span>{{ e.area }}</span><em>{% for h in e.highlights %}{% if h contains "GPA" %}{{ h }}{% endif %}{% endfor %}</em></li>
+          <article class="rs-item">
+            <header>
+              <h4>{{ e.institution }}</h4><span class="rs-loc">{{ e.location }}</span>
+              <em>{{ e.studyType }}, {{ e.area }}</em><span class="rs-date">{{ e.start_date | append: "-01" | date: "%B %Y" }} – {{ e.end_date | append: "-01" | date: "%B %Y" }}</span>
+            </header>
+            <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+          </article>
         {% endfor %}
-        </ol>
+        </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-comp" aria-labelledby="tb-comp" hidden>
         <ol class="tab-list">{% for c in S["Competitions and Programs"] %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
@@ -147,7 +140,7 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-record" data-bg="#f6f1e8">
+<section class="h-record" data-bg="#f2f2f2">
   <div class="h-label">Record</div>
   <div class="bento">
     <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
@@ -163,14 +156,14 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-sec" id="research" data-bg="#ecf0f4">
+<section class="h-sec" id="research" data-bg="#eeeeee">
   <div class="h-label">Research</div>
   <div class="h-inner">
 {% include research_body.liquid %}
   </div>
 </section>
 
-<section class="h-lab" id="lab" data-bg="#f7eaec">
+<section class="h-lab" id="lab" data-bg="#e9e9e9">
   <div class="h-label">Lab</div>
   <div class="tabs lab-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="Lab">
@@ -206,7 +199,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
-<section class="h-work" id="projects" data-bg="#ffffff">
+<section class="h-work" id="projects" data-bg="#e4e4e4">
   <div class="h-label">Work</div>
   <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
     <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
@@ -242,7 +235,7 @@ latest_posts:
   <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
 </section>
 
-<section class="h-sec" id="writing" data-bg="#f3efe3">
+<section class="h-sec" id="writing" data-bg="#dfdfdf">
   <div class="h-label">Writing</div>
   <div class="h-inner">
     <ol class="pj-list">
@@ -257,14 +250,14 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-sec" id="tools" data-bg="#eaf2ed">
+<section class="h-sec" id="tools" data-bg="#dadada">
   <div class="h-label">Tools</div>
   <div class="h-inner">
 {% include optimizer.liquid %}
   </div>
 </section>
 
-<section class="h-sec" id="daily" data-bg="#f6f1e8">
+<section class="h-sec" id="daily" data-bg="#d5d5d5">
   <div class="h-label">Daily</div>
   <div class="h-inner">
 {% include daily_body.liquid limit=3 %}
@@ -272,7 +265,7 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-now" data-bg="#f2f2f2">
+<section class="h-now" data-bg="#cfcfcf">
   <div class="h-label">Recently</div>
   <ul class="h-news">
   {% assign news = site.news | reverse %}
@@ -282,7 +275,7 @@ latest_posts:
   </ul>
 </section>
 
-<section class="h-contact" id="contact" data-bg="#f7eaec">
+<section class="h-contact" id="contact" data-bg="#111111">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
   <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/cv/">CV</a></p>

@@ -558,7 +558,9 @@
     const r = secs[i].getBoundingClientRect(), t = (mid - r.top) / Math.max(1, r.height);
     const u = i < secs.length - 1 ? Math.min(1, Math.max(0, (t - 0.6) / 0.4)) : 0;
     const e = u * u * (3 - 2 * u), a = cols[i], b = cols[Math.min(i + 1, cols.length - 1)];
-    root.style.setProperty("--page-bg", `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * e)).join(",")})`);
+    const c = a.map((x, k) => Math.round(x + (b[k] - x) * e));
+    root.style.setProperty("--page-bg", `rgb(${c.join(",")})`);
+    root.classList.toggle("bg-dark", (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 120);
   };
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener("resize", update); update();
