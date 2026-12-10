@@ -9,10 +9,10 @@ category: research
 
 **Status:** ongoing, Fall 2026. Python research codebase (~32,000 lines, 185 commits), paper trading since November 2026.
 
-## Live paper book
-
-<div id="paperBook" class="paper-book"><p class="pb-note">Loading the live paper account…</p></div>
+<div id="paperBook" class="paper-book"><h2 id="live-paper-book">Live paper book</h2><p class="pb-note">Loading the live paper account…</p></div>
 <script src="/assets/js/paper.js" defer></script>
+
+{% include doc.liquid file="/assets/pdf/footnote-alpha-report.pdf" title="Footnote Alpha: the research write-up" pages=3 note="This page as a printable report. The code and data stay private: the data is licensed (WRDS) and can't be redistributed." %}
 
 ## The question
 

@@ -20,7 +20,9 @@ img: /assets/img/charts/evr_smd.svg
   <div><span>Upside</span><strong>+37%</strong></div>
 </div>
 
-_Team pitch, November 2026. This page summarizes our deck; the full deck is available on request._
+_Team pitch, November 2026; finalist in the Harvard Financial Analysts Club Stock Pitch Competition. This page summarizes our deck._
+
+{% include doc.liquid file="/assets/pdf/evercore-hfac-pitch.pdf" title="Evercore: the full pitch deck" pages=36 note="Final deck for the HFAC Stock Pitch Competition, December 2026. Teammates' names removed." %}
 
 ## The short version
 

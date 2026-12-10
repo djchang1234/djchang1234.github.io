@@ -77,7 +77,11 @@ TAPE = ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "T
         "UNH", "JPM", "V", "XOM", "CVX", "KO", "PG", "COST", "WMT", "HD", "CAT", "BA", "DIS",
         "NFLX", "EVR", "FTAI", "GLD", "TLT", "HYG", "EFA", "EEM"]
 TAPE_OUT = OUT.parent / "tape.json"
-HERO = ["EVR", "FTAI", "SPY", "QQQ", "AAPL", "NVDA", "MSFT", "AMZN", "TSLA", "LLY", "XOM", "KO", "GLD", "TLT"]
+HERO = ["EVR", "FTAI", "SPY", "QQQ", "AAPL", "NVDA", "MSFT", "AMZN", "TSLA", "LLY", "XOM", "KO", "GLD", "TLT",
+        # extra lines for the homepage field (the first 14 are the chart's chips)
+        "GOOGL", "META", "AVGO", "JPM", "GS", "MS", "V", "MA", "UNH", "JNJ", "PFE", "CVX", "COP", "PG",
+        "COST", "WMT", "HD", "MCD", "NKE", "DIS", "NFLX", "CAT", "BA", "GE", "LMT", "UNP", "NEE", "AMD",
+        "INTC", "CRM", "ORCL", "PLTR", "LAZ", "PJT", "HLI", "BX", "KKR", "IWM", "EFA", "EEM"]
 HERO_OUT = OUT.parent / "hero.json"
 
 

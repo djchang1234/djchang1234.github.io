@@ -12,7 +12,90 @@
   // Data: assets/data/hero.json (weekly total returns in bp, from fetch_prices.py)
   // ===================================================================
   const box = document.getElementById("mkt");
-  if (box) fetch("/assets/data/hero.json").then((r) => r.json()).then(initChart).catch(() => box.remove());
+  const heroData = fetch("/assets/data/hero.json").then((r) => r.json());
+  if (box) heroData.then(initChart).catch(() => box.remove());
+  heroData.then(initField).catch(() => {});
+
+  // ===================================================================
+  // Hero field: every line is a real stock's 5-year path (weekly, log scale),
+  // stacked like a ridgeline. Lines bend away from the cursor; hover names the
+  // stock, click opens it in the chart below. Crimson = stocks I've pitched.
+  // ===================================================================
+  function initField(D) {
+    const cv = document.getElementById("heroField"); if (!cv) return;
+    const ctx = cv.getContext("2d"), label = document.getElementById("heroLabel");
+    const pitched = new Set((window.PITCHES || []).map((p) => p.t));
+    const N = D.dates.length;
+    // build each stock's log-level path, then scale to its own range
+    const lines = Object.entries(D.series).map(([t, s]) => {
+      const first = s.r.findIndex((v) => v !== null);
+      let lv = 0; const path = s.r.map((v, k) => (k <= first ? 0 : (lv += Math.log(1 + (v || 0) / 1e4))));
+      const live = path.slice(Math.max(0, first)), lo = Math.min(...live), hi = Math.max(...live);
+      return { t, name: s.name, path, lo, hi, first, tot: Math.exp(path[N - 1] - path[Math.max(0, first)]) - 1, hot: pitched.has(t) };
+    });
+    // shuffle deterministically so neighbours differ
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = lines.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lines[i], lines[j]] = [lines[j], lines[i]]; }
+    let W = 0, H = 0, dpr = 1, mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 }, hoverLine = null, visible = true;
+    const STEP = 2; // sample every 2nd week
+    const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const ys = []; // computed y arrays for hit-testing
+    const draw = (time) => {
+      mouse.x += (mouse.tx - mouse.x) * 0.09; mouse.y += (mouse.ty - mouse.y) * 0.09;
+      ctx.clearRect(0, 0, W, H);
+      const n = lines.length, band = (H * 0.8) / n, amp = Math.min(band * 7, H * 0.22);
+      let best = null, bestD = 14;
+      lines.forEach((L, i) => {
+        const base = H * 0.06 + band * (i + 0.5) + amp * 0.55;
+        const pts = [];
+        for (let k = Math.max(0, L.first); k < N; k += STEP) {
+          const x = (k / (N - 1)) * W;
+          const norm = (L.path[k] - L.lo) / Math.max(1e-6, L.hi - L.lo);
+          let y = base - norm * amp + Math.sin(k * 0.05 + time * 0.0005 + i * 0.4) * band * 0.18;
+          const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy, R = 120;
+          if (d2 < R * R * 5) y += (dy >= 0 ? 1 : -1) * Math.exp(-d2 / (2 * R * R)) * 42;
+          pts.push([x, y]);
+          if (Math.abs(x - mouse.tx) < (W / N) * STEP && Math.abs(y - mouse.ty) < bestD) { bestD = Math.abs(y - mouse.ty); best = L; }
+        }
+        ys[i] = pts;
+        const on = hoverLine === L;
+        ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.strokeStyle = on ? "#111" : (L.hot ? ACCENT() : "#111");
+        ctx.globalAlpha = on ? 1 : (L.hot ? 0.95 : (hoverLine ? 0.25 : 0.6));
+        ctx.lineWidth = on ? 2.6 : (L.hot ? 2 : 0.8);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      if (best !== hoverLine) {
+        hoverLine = best;
+        if (best) {
+          const pct = (best.tot >= 0 ? "+" : "−") + Math.abs(best.tot * 100).toFixed(0) + "%";
+          label.innerHTML = `<b>${best.t}</b> ${best.name} <span class="${best.tot >= 0 ? "up" : "dn"}">${pct}</span> <em>5y · click to chart</em>`;
+          label.classList.add("on");
+        } else label.classList.remove("on");
+        cv.style.cursor = best ? "pointer" : "crosshair";
+      }
+      if (label.classList.contains("on")) label.style.transform = `translate(${Math.min(mouse.tx + 16, W - label.offsetWidth - 8)}px, ${Math.max(8, mouse.ty - 36)}px)`;
+    };
+    const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
+    resize(); new ResizeObserver(resize).observe(cv);
+    const pos = (e) => { const r = cv.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; };
+    cv.addEventListener("pointermove", pos);
+    cv.addEventListener("pointerdown", (e) => { pos(e); if (e.pointerType === "touch") { mouse.x = mouse.tx; mouse.y = mouse.ty; } });
+    cv.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = -1e4; });
+    cv.addEventListener("click", (e) => {
+      // pick the line nearest the click right now (lines keep moving between frames)
+      const r = cv.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+      let pick = null, bd = 18;
+      ys.forEach((pts, i) => { let near = pts[0]; for (const p of pts) if (Math.abs(p[0] - cx) < Math.abs(near[0] - cx)) near = p; const d = Math.abs(near[1] - cy); if (d < bd) { bd = d; pick = lines[i]; } });
+      if (!pick || !window.mktSelect) return;
+      window.mktSelect(pick.t);
+      const m = document.getElementById("mkt");
+      if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+    if (reduce) draw(0); else requestAnimationFrame(loop);
+  }
 
   function initChart(D) {
     const cv = document.getElementById("mktChart"), ctx = cv.getContext("2d");
@@ -20,7 +103,7 @@
     const chipsEl = box.querySelector(".mkt-chips"), rangesEl = box.querySelector(".mkt-ranges");
     const dates = D.dates.map((s) => new Date(s + "T00:00:00")), N = dates.length;
     const pitches = (window.PITCHES || []).filter((p) => D.series[p.t]);
-    const tickers = Object.keys(D.series);
+    const tickers = Object.keys(D.series).slice(0, 14); // chips; the rest feed the hero field
     const fmtD = (d, long) => d.toLocaleDateString("en-US", long ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", year: "numeric" });
     const pct = (x, dp = 1) => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(dp) + "%";
     if (!matchMedia("(hover: hover)").matches) document.getElementById("mktHint").textContent = "Drag sideways across the chart to read any week. Crimson flags mark my pitches.";
@@ -101,6 +184,7 @@
       draw();
       if (p < 1) requestAnimationFrame(step); else { shown = B; anim = null; draw(); }
     }
+    window.mktSelect = (t) => { if (!chipsEl.querySelector(`[data-t="${t}"]`)) addChip(t); setTicker(t); };
     function setTicker(t) {
       T = t; measure = null; hover = null;
       chipsEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));

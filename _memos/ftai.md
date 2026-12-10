@@ -22,6 +22,8 @@ img: /assets/img/charts/ftai_ebitda.svg
 
 _Point72 stock pitch competition, October 2026, team of four. I owned the recommendation and the model. This page summarizes our deck._
 
+{% include doc.liquid file="/assets/pdf/ftai-point72-pitch.pdf" title="FTAI Aviation: the full pitch deck" pages=13 note="Point72 stock pitch competition, October 12, 2026. Teammates' names removed." %}
+
 ## The short version
 
 FTAI Aviation buys, repairs and leases CFM56 engines, the engine on most of the world's older narrowbody jets. The market treats it as a leasing company riding a fleet that is about to retire. We think the fleet is aging, not dying, that FTAI's maintenance business is worth far more than leasing, and that the new power business is close to free in today's price. At about **9x EV / 2027 EBITDA** on a **$17.7B** market cap, we see **$290** in the base case.

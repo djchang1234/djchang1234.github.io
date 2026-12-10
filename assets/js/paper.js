@@ -30,7 +30,7 @@
     const rows = (P.positions || []).slice(0, 15).map((p) =>
       `<tr><td>${p.sym}</td><td>${p.side}</td><td class="num">${p.w.toFixed(1)}%</td><td class="num ${p.pl >= 0 ? "up" : "dn"}">${pct(p.pl / 100)}</td></tr>`).join("");
 
-    el.innerHTML = `
+    el.innerHTML = `<h2 id="live-paper-book">Live paper book</h2>
       <div class="pb-stats">
         <div><span>Equity</span><strong>${money(eN)}</strong></div>
         <div><span>Since ${P.start}</span><strong class="${ret >= 0 ? "up" : "dn"}">${pct(ret)}</strong></div>

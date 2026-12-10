@@ -29,14 +29,16 @@ latest_posts:
   limit: 5
 ---
 
-<section class="h-hero2" id="top">
+<section class="h-hero" id="top"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: every line is a stock's last five years. Crimson lines are ones I've pitched. Hover to name one; click to chart it.</span></section>
+
+<section class="h-hero2">
   <div class="h-intro">
     <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
     <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
     <div class="h-introrow">
       <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
       <nav class="h-actions" aria-label="Quick links">
-        <a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/cv/">CV</a>
+        <a href="/#experience">Experience</a><a href="/research/">Research</a><a href="/cv/">CV</a>
         <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
         <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
         <button class="h-icon" id="contrastToggle" type="button" aria-label="Switch contrast" title="Switch contrast"><i class="fa-solid fa-circle-half-stroke"></i></button>
@@ -69,57 +71,37 @@ latest_posts:
   <div class="h-about-body">
     <img class="h-photo reveal" src="/assets/img/prof_pic.jpg" alt="Daniel Chang">
     <div class="h-about-text">
-<p class="reveal">I'm a first-year at Harvard studying Applied Mathematics and Economics. I care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
-<p class="reveal"><strong>Now.</strong> I'm a venture capital analyst at Harvard Undergraduate Capital Partners, where I source early-stage companies (75+ so far) and work on diligence. This fall I also interned at Dataspace AI. On my own I run <a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, a research system that has tested about 240 equity return signals under pre-registered rules; one strategy survived its sealed holdout and has been paper trading since November.</p>
-<p class="reveal"><strong>Investing.</strong> This past May I interned at Ariel Investments in Chicago, where I built three-statement models and DCFs on FactSet and pitched two stocks to the investment committee; the firm bought both. Since then I've pitched <a href="/research/ftai/">FTAI Aviation</a> in Point72's stock pitch competition and <a href="/research/evercore/">Evercore</a> with a team at Harvard. I'm also part of Celadon Capital's Asian Leadership Initiative.</p>
-<p class="reveal"><strong>Research.</strong> Before college I worked at the University of Chicago: as a research assistant to Professor Ali Hortaçsu on how insurance companies invest in money market funds; at Booth's Roman Family Center for Decision Research, where I designed my own study of Buy Now, Pay Later adoption; and at Professor James Heckman's Center for the Economics of Human Development. I took finance and statistics courses at Booth through dual enrollment.</p>
-<p class="reveal"><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
-    </div>
+<p class="reveal h-lede">I study Applied Mathematics and Economics at Harvard and care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
+<ul class="h-facts reveal">
+  <li><span>Now</span><div>Venture capital analyst, Harvard Undergraduate Capital Partners</div></li>
+  <li><span>Before</span><div>Investment research intern, Ariel Investments</div></li>
+  <li><span>Building</span><div><a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, ~240 return signals tested, one live</div></li>
+  <li><span>Pitched</span><div><a href="/research/evercore/">Evercore</a> (HFAC finalist) · <a href="/research/ftai/">FTAI</a> (Point72)</div></li>
+  <li><span>Outside</span><div>Golf (2x state qualifier), poker, mechanical watches; Korean and Spanish</div></li>
+</ul>
+</div>
   </div>
 </section>
 
 <section class="h-exp" id="experience">
   <div class="h-label">Experience</div>
   {% assign S = site.data.cv.cv.sections %}
-  <ol class="xp">
-  {% for e in S.Experience %}
-    <li class="xp-row reveal">
-      <div class="xp-when">{% if e.date %}{{ e.date | append: "-01" | date: "%b %Y" }}{% else %}{{ e.start_date | append: "-01" | date: "%b %Y" }} – {% if e.end_date == "present" %}Present{% else %}{{ e.end_date | append: "-01" | date: "%b %Y" }}{% endif %}{% endif %}</div>
-      <div class="xp-what">
-        <h3>{{ e.company }}</h3>
-        <p class="xp-role">{{ e.position }} <span>· {{ e.location }}</span></p>
-        <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+  {% assign t0 = 2024 | times: 12 | plus: 5 %}{% assign t1 = 2027 | times: 12 | plus: 0 %}{% assign span = t1 | minus: t0 %}
+  {% assign nowm = site.time | date: "%Y" | times: 12 | plus: 0 %}{% assign nowmm = site.time | date: "%m" | plus: 0 | minus: 1 %}{% assign nowm = nowm | plus: nowmm %}
+  <div class="tl">
+    <div class="tl-axis">{% for y in (2025..2026) %}{% assign m = y | times: 12 | minus: t0 %}<span style="left: {{ m | times: 100.0 | divided_by: span }}%">{{ y }}</span>{% endfor %}</div>
+    {% for e in S.Experience %}
+      {% if e.date %}{% assign sd = e.date %}{% assign ed = e.date %}{% else %}{% assign sd = e.start_date %}{% assign ed = e.end_date %}{% endif %}
+      {% assign sm = sd | slice: 0, 4 | times: 12 | plus: 0 %}{% assign smo = sd | slice: 5, 2 | plus: 0 | minus: 1 %}{% assign sm = sm | plus: smo %}
+      {% if ed == "present" %}{% assign em = nowm %}{% else %}{% assign em = ed | slice: 0, 4 | times: 12 | plus: 0 %}{% assign emo = ed | slice: 5, 2 | plus: 0 %}{% assign em = em | plus: emo %}{% endif %}
+      {% assign left = sm | minus: t0 | times: 100.0 | divided_by: span %}{% assign width = em | minus: sm | times: 100.0 | divided_by: span %}
+      <div class="tl-row reveal">
+        <div class="tl-name"><strong>{{ e.company | split: " (" | first | split: "," | first }}</strong><span>{{ e.position | split: "," | first | split: " (" | first }}</span></div>
+        <div class="tl-track"><i class="tl-bar{% if ed == 'present' %} now{% endif %}" style="left: {{ left }}%; width: max(10px, {{ width }}%)" title="{{ e.highlights | first }}"></i></div>
       </div>
-    </li>
-  {% endfor %}
-  </ol>
-
-  <div class="h-label">Education</div>
-  <ol class="xp">
-  {% for e in S.Education %}
-    <li class="xp-row reveal">
-      <div class="xp-when">{{ e.start_date | append: "-01" | date: "%Y" }} – {{ e.end_date | append: "-01" | date: "%Y" }}</div>
-      <div class="xp-what">
-        <h3>{{ e.institution }}</h3>
-        <p class="xp-role">{{ e.studyType }}, {{ e.area }}</p>
-        <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
-      </div>
-    </li>
-  {% endfor %}
-  </ol>
-
-  <div class="h-label">Competitions, leadership &amp; athletics</div>
-  <ol class="xp xp-plain">
-  {% for b in S["Competitions and Programs"] %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
-  {% for b in S.Leadership %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
-  {% for b in S.Athletics %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
-  </ol>
-
-  <div class="h-label">Skills</div>
-  <dl class="xp-skills">
-  {% for k in S.Skills %}<div><dt>{{ k.name }}</dt><dd>{{ k.keywords | join: " · " }}</dd></div>{% endfor %}
-  </dl>
-  <p class="xp-cv"><a href="/cv/">Full CV →</a></p>
+    {% endfor %}
+  </div>
+  <p class="xp-cv"><a href="/cv/">Full experience, education and skills →</a></p>
 </section>
 
 <section class="h-record">
@@ -132,16 +114,9 @@ latest_posts:
     <div class="b-cell b-big"><strong data-count="75" data-suffix="+">75+</strong><p>startups sourced as a venture capital analyst at HUCP</p></div>
     <div class="b-cell b-hatch" aria-hidden="true"></div>
     <div class="b-cell"><strong>Point72</strong><p>stock pitch competition: FTAI Aviation, long</p></div>
-    <div class="b-cell"><strong data-count="37" data-prefix="+" data-suffix="%">+37%</strong><p>upside to our $395 Evercore target</p></div>
+    <div class="b-cell"><strong>Finalist</strong><p>HFAC Stock Pitch Competition, 2026: Evercore, long, $395 target</p></div>
     <div class="b-cell"><strong>Top 10</strong><p>Crimson Global Case Competition</p></div>
     <div class="b-cell b-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg></div>
-  </div>
-</section>
-
-<section class="h-sec" id="research">
-  <div class="h-label">Research</div>
-  <div class="h-inner">
-{% include research_body.liquid %}
   </div>
 </section>
 
@@ -176,36 +151,6 @@ latest_posts:
   {% endfor %}
   </ol>
   <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
-</section>
-
-<section class="h-sec" id="writing">
-  <div class="h-label">Writing</div>
-  <div class="h-inner">
-    <ol class="pj-list">
-    {% for post in site.posts limit: 10 %}
-      <li class="reveal"><a class="no-img" href="{{ post.url | relative_url }}">
-        <span class="pj-num">{{ post.date | date: "%b %d" }}</span>
-        <div><h3 class="pj-title">{{ post.title }}</h3>{% if post.description %}<p class="pj-desc">{{ post.description }}</p>{% endif %}<span class="pj-more">Read →</span></div>
-      </a></li>
-    {% endfor %}
-    </ol>
-    <p class="xp-cv" style="padding-left:0"><a href="/blog/">All writing →</a></p>
-  </div>
-</section>
-
-<section class="h-sec" id="tools">
-  <div class="h-label">Tools</div>
-  <div class="h-inner">
-{% include optimizer.liquid %}
-  </div>
-</section>
-
-<section class="h-sec" id="daily">
-  <div class="h-label">Daily</div>
-  <div class="h-inner">
-{% include daily_body.liquid limit=3 %}
-    <p class="xp-cv" style="padding-left:0"><a href="/daily/">Every entry →</a></p>
-  </div>
 </section>
 
 <section class="h-now">
