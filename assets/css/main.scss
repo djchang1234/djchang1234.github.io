@@ -1298,3 +1298,19 @@ html.bgflow #navbar { transition: background-color .15s linear; }
 .opt-card, .opt-settings, .opt-table-wrap, .opt-table th, .opt-table td { background: transparent !important; box-shadow: none !important; }
 .opt-card { border: 1px solid #111 !important; }
 .opt input, .opt select { background: transparent !important; border: 1px solid #111 !important; }
+
+// About box: crimson tab buttons that read as buttons
+.about-tabs { border-color: var(--pop-accent) !important; }
+.about-tabs .tabs-bar { border-bottom: 2px solid var(--pop-accent); gap: .4rem; padding: .5rem; }
+.about-tabs .tabs-bar button { border: 1.5px solid var(--pop-accent) !important; color: var(--pop-accent) !important; font-weight: 700; padding: .55rem 1.1rem; background: transparent !important; }
+.about-tabs .tabs-bar button sup { color: var(--pop-accent) !important; }
+.about-tabs .tabs-bar button:hover { background: rgba(165, 28, 48, .1) !important; }
+.about-tabs .tabs-bar button[aria-selected="true"] { background: var(--pop-accent) !important; color: #fff !important; }
+.about-tabs .tabs-bar button[aria-selected="true"] sup { color: #f3c9cf !important; }
+.about-tabs .tabs-more { color: var(--pop-accent) !important; font-weight: 700; }
+.about-jump button { border: 1.5px solid var(--pop-accent) !important; background: var(--pop-accent) !important; color: #fff !important; font-weight: 700; padding: .35rem .9rem; }
+.about-jump button:hover { background: #7d1424 !important; border-color: #7d1424 !important; }
+.about-jump button::after { content: " →"; }
+// optimizer panels: a step lighter than the page so they don't blend in
+html body .opt .opt-card:not(#_) { background-color: rgba(255, 255, 255, .55) !important; }
+html body .opt .opt-table-wrap:not(#_), html body .opt .opt-compare:not(#_) { background-color: rgba(255, 255, 255, .55) !important; }
