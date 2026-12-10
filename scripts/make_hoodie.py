@@ -30,6 +30,28 @@ lm = ImageChops.multiply(lm, fade)
 # no thin strip of hood up the left side of the face
 clip = Image.new("L", (W, H), 255); ImageDraw.Draw(clip).rectangle([0, 0, 214, 372], fill=0)
 lm = ImageChops.multiply(lm, clip.filter(ImageFilter.GaussianBlur(4)))
+# hood seen from the front: a soft, symmetric roll either side of the neck, topping
+# out around chin height (it doesn't stand up behind the head)
+def top(x):
+    neckroll = 352 + 0.0029 * (x - 266) ** 2
+    # sloping shoulders, a touch above the suit's so the hoodie still covers it
+    sh = 395 + (x - 360) * 0.37 if x > 360 else 400 + (172 - x) * 0.42 if x < 172 else 0
+    return min(neckroll, max(sh, 352)) if sh else neckroll
+roll = Image.new("L", (W, H), 0); rd = ImageDraw.Draw(roll)
+for x in range(W): rd.line([(x, int(top(x))), (x, H)], fill=255)
+lm = ImageChops.multiply(lm, roll.filter(ImageFilter.GaussianBlur(2.5)))
+# shade the roll: a soft fold line just under its top edge, lighter crest above it
+fold = Image.new("L", (W, H), 0); fd2 = ImageDraw.Draw(fold)
+for side in ((150, 222), (312, 420)):
+    pts = [(x, top(x) + 15) for x in range(side[0], side[1])]
+    fd2.line(pts, fill=150, width=7)
+fold = fold.filter(ImageFilter.GaussianBlur(5))
+layer = Image.composite(Image.new("RGB", (W, H), (58, 6, 16)), layer, fold)
+crest = Image.new("L", (W, H), 0); cd2 = ImageDraw.Draw(crest)
+for side in ((150, 222), (312, 420)):
+    cd2.line([(x, top(x) + 4) for x in range(side[0], side[1])], fill=70, width=4)
+crest = crest.filter(ImageFilter.GaussianBlur(3))
+layer = Image.composite(Image.new("RGB", (W, H), (196, 70, 88)), layer, crest)
 S = 3
 def poly(pts, blur):
     mk = Image.new("L", (W*S, H*S), 0); ImageDraw.Draw(mk).polygon([(x*S, y*S) for x, y in pts], fill=255)

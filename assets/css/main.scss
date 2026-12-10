@@ -1314,3 +1314,22 @@ html.bgflow #navbar { transition: background-color .15s linear; }
 // optimizer panels: a step lighter than the page so they don't blend in
 html body .opt .opt-card:not(#_) { background-color: rgba(255, 255, 255, .55) !important; }
 html body .opt .opt-table-wrap:not(#_), html body .opt .opt-compare:not(#_) { background-color: rgba(255, 255, 255, .55) !important; }
+
+// About box: big numbered menu down the left instead of a thin tab bar
+.about-tabs { display: grid; grid-template-columns: 15.5rem 1fr; align-items: start; counter-reset: abt; }
+.about-tabs .tabs-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .45rem; padding: 1rem; border-bottom: 0; border-right: 2px solid var(--pop-accent); position: sticky; top: 4.5rem; align-self: start; }
+.about-tabs .tabs-bar button { counter-increment: abt; display: flex; align-items: baseline; gap: .6rem; text-align: left; font-size: 1.18rem; padding: .8rem 1rem !important; width: 100%; }
+.about-tabs .tabs-bar button::before { content: counter(abt, decimal-leading-zero); font-size: .78rem; font-weight: 400; opacity: .8; min-width: 1.4rem; }
+.about-tabs .tabs-bar button::after { content: "→"; margin-left: auto; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s; }
+.about-tabs .tabs-bar button:hover::after, .about-tabs .tabs-bar button[aria-selected="true"]::after { opacity: 1; transform: none; }
+.about-tabs .tabs-bar button sup { margin-left: .1rem; }
+.about-tabs .tabs-more { margin: .6rem 0 0; padding: .6rem 1rem; border: 1.5px dashed var(--pop-accent); text-align: center; font-style: normal; }
+.about-tabs .tabs-panels { min-width: 0; }
+.about-tabs .h-about-body { grid-template-columns: minmax(220px, 38%) 1fr; }
+@media (max-width: 900px) {
+  .about-tabs { grid-template-columns: 1fr; }
+  .about-tabs .tabs-bar { flex-direction: row; overflow-x: auto; position: static; border-right: 0; border-bottom: 2px solid var(--pop-accent); }
+  .about-tabs .tabs-bar button { width: auto; flex: 0 0 auto; font-size: 1.05rem; }
+  .about-tabs .tabs-bar button::after { display: none; }
+  .about-tabs .tabs-more { display: none; }
+}
