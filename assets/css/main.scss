@@ -1333,3 +1333,31 @@ html body .opt .opt-table-wrap:not(#_), html body .opt .opt-compare:not(#_) { ba
   .about-tabs .tabs-bar button::after { display: none; }
   .about-tabs .tabs-more { display: none; }
 }
+
+// ---------- Opening screen ----------
+.landing { position: fixed; inset: 0; z-index: 1100; background: #0b0b0b; color: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; will-change: clip-path; }
+.landing-spacer { height: 100vh; height: 100svh; }
+.ld-inner { text-align: center; padding: 0 1.5rem; will-change: transform, opacity; }
+.ld-logo { width: 56px; height: 56px; box-shadow: 0 0 0 1px #fff; margin-bottom: 1.6rem; animation: ldFade .8s .1s both; }
+.ld-name { font-size: clamp(3.6rem, 13vw, 12.5rem); font-weight: 700; line-height: .86; letter-spacing: -.045em; text-transform: uppercase; }
+.ld-name > span { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .04em; }
+.ld-name i { display: inline-block; font-style: normal; animation: ldUp 1s cubic-bezier(.2,.8,.2,1) both; }
+.ld-name > span:nth-child(2) i { animation-delay: .12s; }
+.ld-role { margin: 1.8rem 0 0; display: flex; flex-direction: column; gap: .25rem; font-size: clamp(1rem, 1.6vw, 1.3rem); color: #bdbdbd; font-style: italic; animation: ldFade 1s .45s both; }
+.ld-line { position: absolute; left: 0; right: 0; bottom: 14vh; width: 100%; height: 22vh; pointer-events: none; }
+.ld-line path { fill: none; stroke: var(--pop-accent); stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+.ld-tag { position: absolute; right: 1.5rem; bottom: calc(14vh + 22vh + .4rem); font-size: .85rem; color: #8a8a8a; letter-spacing: .04em; animation: ldFade 1s 2.2s both; }
+.ld-cue { position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%); background: none; border: 0; color: #fff; font: inherit; font-size: .8rem; letter-spacing: .3em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .6rem; cursor: pointer; animation: ldFade 1s 1s both; }
+.ld-cue span { width: 1px; height: 46px; background: linear-gradient(#fff 50%, transparent 0) 0 0 / 1px 200%; animation: ldDrip 1.6s ease-in-out infinite; }
+@keyframes ldUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes ldFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.ld-cue { animation-name: ldFadeX; }
+@keyframes ldFadeX { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ldDrip { 0% { background-position: 0 100%; } 100% { background-position: 0 -100%; } }
+html.has-landing #navbar { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, background-color .15s linear; }
+html.landing-on #navbar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .ld-name i, .ld-role, .ld-logo, .ld-cue, .ld-tag { animation: none; } }
+.landing .ld-name, .landing .ld-name i { color: #fff !important; }
+.landing .ld-role, .landing .ld-role span { color: #c4c4c4 !important; }
+.landing .ld-cue { color: #fff !important; }
+@media (max-width: 700px) { .ld-tag { bottom: calc(14vh - 1.8rem); right: 1rem; } .ld-line { height: 18vh; } }

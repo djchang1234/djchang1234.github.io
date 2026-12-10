@@ -586,3 +586,37 @@
   let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(build, 120); }).observe(body);
   addEventListener("load", build); build();
 })();
+
+// Opening screen: full-height black intro that lifts away like a curtain as
+// you scroll (scroll-linked, so it never blocks). The crimson line is EVR's
+// real five-year path from hero.json.
+(function () {
+  const L = document.getElementById("landing"); if (!L) return;
+  const inner = L.querySelector(".ld-inner"), root = document.documentElement;
+  root.classList.add("has-landing");
+  fetch("/assets/data/hero.json").then((r) => r.json()).then((D) => {
+    const s = D.series.EVR || Object.values(D.series)[0]; let v = 0; const pts = [];
+    s.r.forEach((x, k) => { v += Math.log(1 + (x || 0) / 1e4); pts.push(v); });
+    const lo = Math.min(...pts), hi = Math.max(...pts);
+    const d = pts.map((y, k) => `${k ? "L" : "M"}${(k / (pts.length - 1) * 1000).toFixed(1)},${(200 - (y - lo) / (hi - lo) * 180).toFixed(1)}`).join("");
+    const path = document.getElementById("ldPath"); path.setAttribute("d", d);
+    const len = path.getTotalLength(); path.style.strokeDasharray = len; path.style.strokeDashoffset = len;
+    requestAnimationFrame(() => { path.style.transition = "stroke-dashoffset 2.4s cubic-bezier(.3,.7,.2,1) .5s"; path.style.strokeDashoffset = 0; });
+    const tot = Math.exp(pts[pts.length - 1] - pts[0]) - 1;
+    document.getElementById("ldTag").textContent = `EVR, five years: ${tot >= 0 ? "+" : "−"}${Math.abs(tot * 100).toFixed(0)}%`;
+  }).catch(() => {});
+  const cue = document.getElementById("ldCue");
+  cue.addEventListener("click", () => { const t = document.getElementById("top"); if (window.lenis) window.lenis.scrollTo(t); else t.scrollIntoView({ behavior: "smooth" }); });
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.85)));
+    L.style.clipPath = `inset(0 0 ${(p * 100).toFixed(2)}% 0)`;
+    inner.style.transform = `translateY(${(-p * 18).toFixed(2)}vh) scale(${(1 - p * 0.06).toFixed(3)})`;
+    inner.style.opacity = (1 - p * 1.3).toFixed(3);
+    L.style.visibility = p >= 1 ? "hidden" : "visible";
+    root.classList.toggle("landing-on", p < 0.92);
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update); update();
+})();

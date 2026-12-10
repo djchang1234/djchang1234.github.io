@@ -31,6 +31,18 @@ latest_posts:
 
 
 
+<div class="landing" id="landing" aria-label="Introduction">
+  <div class="ld-inner">
+    <img class="ld-logo" src="/assets/img/logo-dc.svg" alt="" width="56" height="56">
+    <div class="ld-name" aria-label="Daniel Chang"><span><i>Daniel</i></span> <span><i>Chang</i></span></div>
+    <p class="ld-role"><span>Applied Mathematics &amp; Economics, Harvard</span><span>Equity research · asset pricing · venture</span></p>
+  </div>
+  <svg class="ld-line" viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><path id="ldPath" d=""/></svg>
+  <div class="ld-tag" id="ldTag" aria-hidden="true"></div>
+  <button class="ld-cue" type="button" id="ldCue">Scroll<span aria-hidden="true"></span></button>
+</div>
+<div class="landing-spacer" aria-hidden="true"></div>
+
 <section class="h-hero" id="top" data-bg="#ffffff"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: every line is a stock's last five years. Crimson lines are ones I've pitched. Hover to name one; click to chart it.</span></section>
 
 <section class="h-hero2" data-bg="#ffffff">
