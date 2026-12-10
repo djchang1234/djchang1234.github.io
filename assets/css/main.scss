@@ -1361,3 +1361,16 @@ html.landing-on #navbar { transform: translateY(-110%); opacity: 0; pointer-even
 .landing .ld-role, .landing .ld-role span { color: #c4c4c4 !important; }
 .landing .ld-cue { color: #fff !important; }
 @media (max-width: 700px) { .ld-tag { bottom: calc(14vh - 1.8rem); right: 1rem; } .ld-line { height: 18vh; } }
+
+// About box: no side menu; the crimson buttons under the bio (and atop each résumé tab) do the switching
+.about-tabs { display: block !important; }
+.about-tabs .tabs-bar { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; padding: 0 !important; border: 0 !important; }
+.about-jump-top { margin: 0 0 1.4rem !important; font-style: normal !important; }
+.about-jump-top button::after { content: none !important; }
+.about-jump-top button[data-goto="tb-about"] { background: transparent !important; color: var(--pop-accent) !important; }
+.about-jump-top button[data-goto="tb-about"]:hover { background: rgba(165, 28, 48, .1) !important; }
+.about-jump-top button.on { background: #111 !important; border-color: #111 !important; color: #fff !important; cursor: default; }
+.about-jump .jump-cv { margin-left: auto; color: var(--pop-accent) !important; font-weight: 700; font-style: normal; }
+.live-btn { display: inline-block; background: var(--pop-accent) !important; color: #fff !important; border: 0 !important; padding: .5rem 1rem !important; font-weight: 700; text-decoration: none !important; }
+.live-btn:hover { background: #7d1424 !important; }
+.live-note { color: #777; font-size: .9rem; font-style: italic; margin-left: .6rem; }

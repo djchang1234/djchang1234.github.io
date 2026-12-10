@@ -8,7 +8,7 @@ subtitle: >
   <span class="intro-line">Equity research and asset pricing</span>
   <span class="intro-sub">Venture capital analyst, Harvard Undergraduate Capital Partners · Former intern, Ariel Investments</span>
   <span class="intro-contact">Email: <a href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a></span>
-  <span class="intro-links"><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a><a href="https://github.com/djchang1234">GitHub</a><a href="/cv/">CV</a></span>
+  <span class="intro-links"><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a><a href="https://github.com/djchang1234">GitHub</a><a href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">CV</a></span>
 
 profile:
   align: right
@@ -52,7 +52,7 @@ latest_posts:
     <div class="h-introrow">
       <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
       <nav class="h-actions" aria-label="Quick links">
-        <a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/cv/">CV</a>
+        <a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">CV</a>
         <a class="h-icon" href="https://www.linkedin.com/in/daniel-chang-05838129a/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
         <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
         <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
@@ -93,7 +93,7 @@ latest_posts:
       <button role="tab" aria-selected="false" aria-controls="tp-comp" id="tb-comp" tabindex="-1">Competitions <sup>{{ S["Competitions and Programs"] | size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-lead" id="tb-lead" tabindex="-1">Leadership <sup>{{ S.Leadership | size | plus: S.Athletics.size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-skills" id="tb-skills" tabindex="-1">Skills</button>
-      <a class="tabs-more" href="/cv/">Printable CV →</a>
+      <a class="tabs-more" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF) →</a>
     </div>
     <div class="tabs-panels">
       <div class="tab-panel on" role="tabpanel" id="tp-about" aria-labelledby="tb-about">
@@ -109,11 +109,13 @@ latest_posts:
 <p class="reveal"><strong>Investing.</strong> This past May I interned at Ariel Investments in Chicago, where I built three-statement models and DCFs on FactSet and pitched two stocks to the investment committee; the firm bought both. Since then I've pitched <a href="/research/ftai/">FTAI Aviation</a> in Point72's stock pitch competition, and <a href="/research/evercore/">Evercore</a>, which made the final of the Harvard Financial Analysts Club's stock pitch competition. I'm also part of Celadon Capital's Asian Leadership Initiative.</p>
 <p class="reveal"><strong>Research.</strong> Before college I worked at the University of Chicago: as a research assistant to Professor Ali Hortaçsu on how insurance companies invest in money market funds; at Booth's Roman Family Center for Decision Research, where I designed my own study of Buy Now, Pay Later adoption; and at Professor James Heckman's Center for the Economics of Human Development. I took finance and statistics courses at Booth through dual enrollment.</p>
 <p class="reveal"><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
-<p class="about-jump">Résumé, right here: <button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-skills">Skills</button></p>
+<p class="about-jump">Résumé, right here: <button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills">Skills</button></p>
           </div>
         </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-work" aria-labelledby="tb-work" hidden>
+        <p class="about-jump about-jump-top"><button type="button" data-goto="tb-about">← About me</button><button type="button" data-goto="tb-work" class="on" aria-current="true">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills">Skills</button><a class="jump-cv" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+
         <div class="resume">
         {% for e in S.Experience %}
           <article class="rs-item">
@@ -127,6 +129,8 @@ latest_posts:
         </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-edu" aria-labelledby="tb-edu" hidden>
+        <p class="about-jump about-jump-top"><button type="button" data-goto="tb-about">← About me</button><button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu" class="on" aria-current="true">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills">Skills</button><a class="jump-cv" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+
         <div class="resume">
         {% for e in S.Education %}
           <article class="rs-item">
@@ -140,12 +144,18 @@ latest_posts:
         </div>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-comp" aria-labelledby="tb-comp" hidden>
+        <p class="about-jump about-jump-top"><button type="button" data-goto="tb-about">← About me</button><button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp" class="on" aria-current="true">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills">Skills</button><a class="jump-cv" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+
         <ol class="tab-list">{% for c in S["Competitions and Programs"] %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-lead" aria-labelledby="tb-lead" hidden>
+        <p class="about-jump about-jump-top"><button type="button" data-goto="tb-about">← About me</button><button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead" class="on" aria-current="true">Leadership</button><button type="button" data-goto="tb-skills">Skills</button><a class="jump-cv" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+
         <ol class="tab-list">{% for c in S.Leadership %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}{% for c in S.Athletics %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-skills" aria-labelledby="tb-skills" hidden>
+        <p class="about-jump about-jump-top"><button type="button" data-goto="tb-about">← About me</button><button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills" class="on" aria-current="true">Skills</button><a class="jump-cv" href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></p>
+
         <div class="tab-skills">{% for g in S.Skills %}<div><span>{{ g.name }}</span><p>{% for k in g.keywords %}<i>{{ k }}</i>{% endfor %}</p></div>{% endfor %}</div>
       </div>
     </div>
@@ -212,7 +222,7 @@ latest_posts:
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
 <section class="h-work" id="projects" data-bg="#dbdbdb">
-  <div class="h-label">Work</div>
+  <div class="h-label">Projects</div>
   <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
     <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
   </div>
@@ -237,7 +247,7 @@ latest_posts:
     <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
       <span class="i-num">{{ n | prepend: '0' | slice: -2, 2 }}</span>
       <span class="i-title">{{ p.title | split: ':' | first }}</span>
-      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
+      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}{% if p.live %} <b class="i-pdf">LIVE</b>{% endif %}</span>
       <span class="i-year">{{ p.year }}</span>
       <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
       {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
@@ -290,6 +300,6 @@ latest_posts:
 <section class="h-contact" id="contact" data-bg="#0e0e0e">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
-  <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/cv/">CV</a></p>
+  <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">CV</a></p>
   <div class="h-foot-name" aria-hidden="true">Daniel Chang</div>
 </section>

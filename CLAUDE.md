@@ -20,6 +20,7 @@ This is a personal site made from the template, not the al-folio starter repo it
 | Blog posts (equity write-ups) | `_posts/YYYY-MM-DD-slug.md`; template in `_posts/_template-equity-note.md.txt` |
 | Projects | `_projects/N_slug.md` (`category`: research, finance or software; `importance` sets order; `img` is the card and WORK preview) |
 | Email / GitHub / LinkedIn / CV link icons | `_data/socials.yml` |
+| Résumé PDF (every CV button links here) | `assets/pdf/daniel-chang-resume.pdf`, a web copy of Daniel's résumé with the home address and phone replaced by "Cambridge, MA • email • LinkedIn". When Daniel sends a new résumé, make the same redaction before replacing it |
 | CV page content | `_data/cv.yml`, written from Daniel's résumé (Dec 2026). Leave off home address and phone number; it's a public site |
 | GitHub repos page | `_data/repositories.yml` |
 | Photo | `assets/img/prof_pic.jpg` (shown in the homepage About section) |

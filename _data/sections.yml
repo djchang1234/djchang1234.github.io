@@ -3,7 +3,7 @@
 - { id: experience, title: Experience }
 - { id: research, title: Research }
 - { id: lab, title: Lab }
-- { id: projects, title: Work }
+- { id: projects, title: Projects }
 - { id: writing, title: Writing }
 - { id: tools, title: Tools }
 - { id: daily, title: Daily }
