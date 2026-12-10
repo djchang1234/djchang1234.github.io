@@ -479,12 +479,13 @@
     const cv = fig.querySelector(".lq-top"), ctx = cv.getContext("2d");
     const img = new Image(); img.src = cv.dataset.src;
     const m = document.createElement("canvas"), mx = m.getContext("2d", { willReadFrequently: true });
-    const SC = 0.3, LIFE = 1100;
+    const rim = document.createElement("canvas"), rx = rim.getContext("2d");
+    const SC = 0.3, LIFE = 1500;
     let W = 0, H = 0, dpr = 1, trail = [], running = false, inside = false, target = null, head = null;
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2); W = fig.clientWidth; H = fig.querySelector(".lq-base").clientHeight || fig.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
-      m.width = Math.max(1, Math.round(W * SC)); m.height = Math.max(1, Math.round(H * SC));
+      m.width = rim.width = Math.max(1, Math.round(W * SC)); m.height = rim.height = Math.max(1, Math.round(H * SC));
     };
     const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
     function frame(now) {
@@ -495,7 +496,7 @@
         trail.push({ x: head.x, y: head.y, t: now });
       }
       trail = trail.filter((p) => now - p.t < LIFE);
-      const w = m.width, h = m.height, base = Math.min(W, H) * 0.34 * SC;
+      const w = m.width, h = m.height, base = Math.min(W, H) * 0.5 * SC;
       mx.clearRect(0, 0, w, h);
       mx.filter = `blur(${Math.max(2, base * 0.18)}px)`; mx.lineCap = "round"; mx.lineJoin = "round"; mx.strokeStyle = mx.fillStyle = "#000";
       for (let i = 1; i < trail.length; i++) {
@@ -505,19 +506,26 @@
       }
       if (head && inside) { mx.beginPath(); mx.arc(head.x * SC, head.y * SC, base * 0.55, 0, 7); mx.fill(); }
       mx.filter = "none";
+      // two cuts of the same field: a slightly wider one becomes the crimson rim
       const id = mx.getImageData(0, 0, w, h), a = id.data, T = now * 0.001;
+      const rd = rx.createImageData(w, h), b = rd.data;
       for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
         if (!a[i]) continue;
         const n = Math.sin(x * 0.23 + T * 1.7) * Math.sin(y * 0.19 - T * 1.3) * 0.5 + Math.sin((x + y) * 0.09 + T) * 0.5;
         const v = a[i] / 255 + n * 0.16;
-        a[i] = v < 0.42 ? 0 : v > 0.5 ? 255 : ((v - 0.42) / 0.08) * 255;
+        b[i - 3] = 165; b[i - 2] = 28; b[i - 1] = 48;
+        b[i] = v < 0.33 ? 0 : v > 0.39 ? 255 : ((v - 0.33) / 0.06) * 255;
+        a[i] = v < 0.42 ? 0 : v > 0.48 ? 255 : ((v - 0.42) / 0.06) * 255;
       }
-      mx.putImageData(id, 0, 0);
+      mx.putImageData(id, 0, 0); rx.putImageData(rd, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
       if (img.complete && img.naturalWidth) {
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
         ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-        ctx.globalCompositeOperation = "destination-in"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(m, 0, 0, W, H);
+        ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(m, 0, 0, W, H);
+        ctx.globalCompositeOperation = "destination-over"; ctx.drawImage(rim, 0, 0, W, H);
+        ctx.globalCompositeOperation = "source-over";
       }
       if (trail.length || inside) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, W, H); }
     }
@@ -543,25 +551,45 @@
   });
 })();
 
-// Background that changes color as you scroll: each homepage section has a
-// data-bg color; near the end of one section the page blends into the next.
+// Page background: one continuous vertical gradient, white at the top,
+// deepening grays down the page, then black from Contact. The stops sit at
+// each section's real position (data-bg), so it is recomputed whenever the
+// page changes height. The navbar takes the color under it.
 (function () {
   const secs = [...document.querySelectorAll("section[data-bg]")]; if (secs.length < 2) return;
-  const root = document.documentElement; root.classList.add("bgflow");
+  const root = document.documentElement, body = document.body; root.classList.add("bgflow");
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const cols = secs.map((s) => hex(s.dataset.bg));
+  let stops = [];
+  const build = () => {
+    const y0 = scrollY;
+    stops = [];
+    secs.forEach((s, i) => {
+      const top = s.getBoundingClientRect().top + y0, c = hex(s.dataset.bg);
+      if (i === secs.length - 1) { const prev = stops[stops.length - 1].c; stops.push({ y: top - 10, c: prev }, { y: top + 56, c }); }
+      else stops.push({ y: i === 0 ? 0 : top, c });
+    });
+    const H = Math.max(body.scrollHeight, root.scrollHeight);
+    body.style.backgroundImage = `linear-gradient(to bottom, ${stops.map((t) => `rgb(${t.c.join(",")}) ${Math.round(t.y)}px`).join(", ")})`;
+    body.style.backgroundSize = `100% ${H}px`; body.style.backgroundRepeat = "no-repeat";
+    tint();
+  };
+  const at = (y) => {
+    if (!stops.length) return [255, 255, 255];
+    if (y <= stops[0].y) return stops[0].c;
+    for (let i = 1; i < stops.length; i++) if (y <= stops[i].y) {
+      const a = stops[i - 1], b = stops[i], u = (y - a.y) / Math.max(1, b.y - a.y);
+      return a.c.map((x, k) => Math.round(x + (b.c[k] - x) * u));
+    }
+    return stops[stops.length - 1].c;
+  };
   let ticking = false;
-  const update = () => {
+  function tint() {
     ticking = false;
-    const mid = innerHeight * 0.55; let i = 0;
-    for (let j = 0; j < secs.length; j++) if (secs[j].getBoundingClientRect().top <= mid) i = j;
-    const r = secs[i].getBoundingClientRect(), t = (mid - r.top) / Math.max(1, r.height);
-    const u = i < secs.length - 1 ? Math.min(1, Math.max(0, (t - 0.6) / 0.4)) : 0;
-    const e = u * u * (3 - 2 * u), a = cols[i], b = cols[Math.min(i + 1, cols.length - 1)];
-    const c = a.map((x, k) => Math.round(x + (b[k] - x) * e));
+    const c = at(scrollY + 30);
     root.style.setProperty("--page-bg", `rgb(${c.join(",")})`);
     root.classList.toggle("bg-dark", (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) < 120);
-  };
-  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  addEventListener("resize", update); update();
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(tint); } }, { passive: true });
+  let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(build, 120); }).observe(body);
+  addEventListener("load", build); build();
 })();

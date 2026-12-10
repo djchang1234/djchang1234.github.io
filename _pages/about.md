@@ -40,7 +40,7 @@ latest_posts:
     <div class="h-introrow">
       <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
       <nav class="h-actions" aria-label="Quick links">
-        <a href="/#experience">Experience</a><a href="/research/">Research</a><a href="/cv/">CV</a>
+        <a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/cv/">CV</a>
         <a class="h-icon" href="https://www.linkedin.com/in/daniel-chang-05838129a/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
         <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
         <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
@@ -69,7 +69,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section class="h-about" id="about" data-bg="#f7f7f7">
+<section class="h-about" id="about" data-bg="#f8f8f8">
   <span id="experience" class="anchor-alias" aria-hidden="true"></span>
   <div class="h-label">About</div>
   {% assign S = site.data.cv.cv.sections %}
@@ -140,7 +140,7 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-record" data-bg="#f2f2f2">
+<section class="h-record" data-bg="#f1f1f1">
   <div class="h-label">Record</div>
   <div class="bento">
     <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
@@ -156,14 +156,14 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-sec" id="research" data-bg="#eeeeee">
+<section class="h-sec" id="research" data-bg="#ebebeb">
   <div class="h-label">Research</div>
   <div class="h-inner">
 {% include research_body.liquid %}
   </div>
 </section>
 
-<section class="h-lab" id="lab" data-bg="#e9e9e9">
+<section class="h-lab" id="lab" data-bg="#e3e3e3">
   <div class="h-label">Lab</div>
   <div class="tabs lab-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="Lab">
@@ -199,7 +199,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
-<section class="h-work" id="projects" data-bg="#e4e4e4">
+<section class="h-work" id="projects" data-bg="#dbdbdb">
   <div class="h-label">Work</div>
   <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
     <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
@@ -235,7 +235,7 @@ latest_posts:
   <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
 </section>
 
-<section class="h-sec" id="writing" data-bg="#dfdfdf">
+<section class="h-sec" id="writing" data-bg="#d2d2d2">
   <div class="h-label">Writing</div>
   <div class="h-inner">
     <ol class="pj-list">
@@ -250,14 +250,14 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-sec" id="tools" data-bg="#dadada">
+<section class="h-sec" id="tools" data-bg="#c9c9c9">
   <div class="h-label">Tools</div>
   <div class="h-inner">
 {% include optimizer.liquid %}
   </div>
 </section>
 
-<section class="h-sec" id="daily" data-bg="#d5d5d5">
+<section class="h-sec" id="daily" data-bg="#c0c0c0">
   <div class="h-label">Daily</div>
   <div class="h-inner">
 {% include daily_body.liquid limit=3 %}
@@ -265,7 +265,7 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-now" data-bg="#cfcfcf">
+<section class="h-now" data-bg="#b7b7b7">
   <div class="h-label">Recently</div>
   <ul class="h-news">
   {% assign news = site.news | reverse %}
@@ -275,7 +275,7 @@ latest_posts:
   </ul>
 </section>
 
-<section class="h-contact" id="contact" data-bg="#111111">
+<section class="h-contact" id="contact" data-bg="#0e0e0e">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
   <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/cv/">CV</a></p>

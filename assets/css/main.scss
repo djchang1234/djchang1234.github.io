@@ -1246,7 +1246,9 @@ html.lenis, html.lenis body { height: auto; }
 
 // ---------- Scroll-driven background (homepage) ----------
 html.bgflow { --page-bg: #fff; }
-html.bgflow body, html.bgflow footer, html.bgflow #navbar, html.bgflow .navbar { background-color: var(--page-bg) !important; }
+html.bgflow body { background-color: #0e0e0e !important; }
+html.bgflow footer { background-color: transparent !important; }
+html.bgflow #navbar, html.bgflow .navbar { background-color: var(--page-bg) !important; }
 html.bgflow .tabs-bar button:not([aria-selected="true"]):not([aria-pressed="true"]),
 html.bgflow .lab-seg button:not(.on), html.bgflow .about-jump button:not(:hover),
 html.bgflow .mkt, html.bgflow .mkt-search input { background-color: transparent; }
@@ -1285,10 +1287,8 @@ html.bgflow footer, html.bgflow footer a { color: #aaa !important; border-top-co
 .h-record .b-hatch { background: repeating-linear-gradient(-45deg, transparent 0 11px, #262626 11px 12px); }
 .h-record .b-cell:not(.b-hatch):not(.b-star):hover { background: #1d1d1d; }
 .h-record .b-big strong { color: #fff; }
-html.bg-dark .h-now, html.bg-dark .h-now *, html.bg-dark .h-now .h-label { color: #e6e6e6 !important; }
-html.bg-dark .h-now .h-label, html.bg-dark .h-news li { border-color: #444 !important; }
 html.bg-dark #navbar .nav-link, html.bg-dark #navbar .navbar-brand, html.bg-dark #navbar a, html.bg-dark #navbar .fa-solid, html.bg-dark #navbar button { color: #e6e6e6 !important; }
 html.bg-dark #navbar, html.bg-dark #navbar .nav-cv { border-color: #444 !important; }
 html.bg-dark .brand-logo img { box-shadow: 0 0 0 1px #fff; }
 html.bg-dark .navbar-toggler .icon-bar, html.bg-dark .navbar-toggler span { background-color: #e6e6e6 !important; }
-html.bgflow body, html.bgflow #navbar, html.bgflow footer { transition: background-color .2s linear; }
+html.bgflow #navbar { transition: background-color .15s linear; }
