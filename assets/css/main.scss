@@ -1292,3 +1292,9 @@ html.bg-dark #navbar, html.bg-dark #navbar .nav-cv { border-color: #444 !importa
 html.bg-dark .brand-logo img { box-shadow: 0 0 0 1px #fff; }
 html.bg-dark .navbar-toggler .icon-bar, html.bg-dark .navbar-toggler span { background-color: #e6e6e6 !important; }
 html.bgflow #navbar { transition: background-color .15s linear; }
+
+// Portfolio optimizer sits on the page background (no white boxes)
+.opt, .opt *:not(button):not(.opt-btn):not(.pill):not(.lg) { background-color: transparent !important; }
+.opt-card, .opt-settings, .opt-table-wrap, .opt-table th, .opt-table td { background: transparent !important; box-shadow: none !important; }
+.opt-card { border: 1px solid #111 !important; }
+.opt input, .opt select { background: transparent !important; border: 1px solid #111 !important; }

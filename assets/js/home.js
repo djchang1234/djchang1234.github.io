@@ -470,58 +470,51 @@
   addEventListener("hashchange", () => { if (location.hash === "#experience") open(); });
 })();
 
-// Liquid reveal: the cursor drags a thick, wet smear across the photo that
-// uncovers the second photo. The trail is stroked into a small mask, blurred,
-// then cut at a threshold that wobbles with a moving noise field, which is
-// what gives the edges their liquid look; it dries up (thins out) behind you.
+// Liquid reveal: the cursor paints a small liquid stroke over the photo that
+// uncovers the second photo (Daniel in a Harvard hoodie), edged in crimson.
+// Built for speed: strokes go straight into a low-res mask (no per-pixel
+// work), the edge wobbles by varying stroke width, and the mask is scaled up
+// with smoothing so the edge stays soft. It follows the cursor with no lag.
 (function () {
   document.querySelectorAll("[data-liquid]").forEach((fig) => {
     const cv = fig.querySelector(".lq-top"), ctx = cv.getContext("2d");
     const img = new Image(); img.src = cv.dataset.src;
-    const m = document.createElement("canvas"), mx = m.getContext("2d", { willReadFrequently: true });
+    const m = document.createElement("canvas"), mx = m.getContext("2d");
     const rim = document.createElement("canvas"), rx = rim.getContext("2d");
-    const SC = 0.3, LIFE = 1500;
-    let W = 0, H = 0, dpr = 1, trail = [], running = false, inside = false, target = null, head = null;
+    const SC = 0.35, LIFE = 650;
+    let W = 0, H = 0, dpr = 1, trail = [], running = false, inside = false, last = null;
     const size = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2); W = fig.clientWidth; H = fig.querySelector(".lq-base").clientHeight || fig.clientHeight;
+      dpr = Math.min(devicePixelRatio || 1, 1.5); W = fig.clientWidth; H = fig.querySelector(".lq-base").clientHeight || fig.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
       m.width = rim.width = Math.max(1, Math.round(W * SC)); m.height = rim.height = Math.max(1, Math.round(H * SC));
     };
     const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
-    function frame(now) {
-      if (inside && target) {
-        if (!head) head = { x: target[0], y: target[1], vx: 0, vy: 0 };
-        head.vx = head.vx * 0.7 + (target[0] - head.x) * 0.11; head.vy = head.vy * 0.7 + (target[1] - head.y) * 0.11;
-        head.x += head.vx; head.y += head.vy;
-        trail.push({ x: head.x, y: head.y, t: now });
-      }
-      trail = trail.filter((p) => now - p.t < LIFE);
-      const w = m.width, h = m.height, base = Math.min(W, H) * 0.5 * SC;
-      mx.clearRect(0, 0, w, h);
-      mx.filter = `blur(${Math.max(2, base * 0.18)}px)`; mx.lineCap = "round"; mx.lineJoin = "round"; mx.strokeStyle = mx.fillStyle = "#000";
+    const add = (x, y) => {
+      const now = performance.now();
+      if (last) { const dx = x - last[0], dy = y - last[1], n = Math.min(8, Math.floor(Math.hypot(dx, dy) / 10));
+        for (let i = 1; i <= n; i++) trail.push({ x: last[0] + dx * i / (n + 1), y: last[1] + dy * i / (n + 1), t: now }); }
+      trail.push({ x, y, t: now }); last = [x, y]; kick();
+    };
+    const paint = (c, extra, now) => {
+      const base = Math.min(W, H) * 0.2 * SC;
+      c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+      c.lineCap = "round"; c.lineJoin = "round";
       for (let i = 1; i < trail.length; i++) {
         const p = trail[i - 1], q = trail[i], age = (now - q.t) / LIFE;
-        mx.lineWidth = Math.max(0.5, base * Math.pow(1 - age, 0.8));
-        mx.beginPath(); mx.moveTo(p.x * SC, p.y * SC); mx.lineTo(q.x * SC, q.y * SC); mx.stroke();
+        const wob = 1 + 0.18 * Math.sin(now / 90 + i * 0.7);
+        c.lineWidth = Math.max(0.5, base * Math.pow(1 - age, 0.9) * wob + extra);
+        c.beginPath(); c.moveTo(p.x * SC, p.y * SC); c.lineTo(q.x * SC, q.y * SC); c.stroke();
       }
-      if (head && inside) { mx.beginPath(); mx.arc(head.x * SC, head.y * SC, base * 0.55, 0, 7); mx.fill(); }
-      mx.filter = "none";
-      // two cuts of the same field: a slightly wider one becomes the crimson rim
-      const id = mx.getImageData(0, 0, w, h), a = id.data, T = now * 0.001;
-      const rd = rx.createImageData(w, h), b = rd.data;
-      for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
-        if (!a[i]) continue;
-        const n = Math.sin(x * 0.23 + T * 1.7) * Math.sin(y * 0.19 - T * 1.3) * 0.5 + Math.sin((x + y) * 0.09 + T) * 0.5;
-        const v = a[i] / 255 + n * 0.16;
-        b[i - 3] = 165; b[i - 2] = 28; b[i - 1] = 48;
-        b[i] = v < 0.33 ? 0 : v > 0.39 ? 255 : ((v - 0.33) / 0.06) * 255;
-        a[i] = v < 0.42 ? 0 : v > 0.48 ? 255 : ((v - 0.42) / 0.06) * 255;
-      }
-      mx.putImageData(id, 0, 0); rx.putImageData(rd, 0, 0);
+      if (inside && last) { c.beginPath(); c.arc(last[0] * SC, last[1] * SC, base * 0.62 * (1 + 0.08 * Math.sin(now / 120)) + extra / 2, 0, 7); c.fill(); }
+    };
+    function frame(now) {
+      trail = trail.filter((p) => now - p.t < LIFE);
+      mx.strokeStyle = mx.fillStyle = "#000"; paint(mx, 0, now);
+      rx.strokeStyle = rx.fillStyle = "#a51c30"; paint(rx, 2.2, now);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
       if (img.complete && img.naturalWidth) {
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
-        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.imageSmoothingEnabled = true;
         ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
         ctx.globalCompositeOperation = "destination-in"; ctx.drawImage(m, 0, 0, W, H);
         ctx.globalCompositeOperation = "destination-over"; ctx.drawImage(rim, 0, 0, W, H);
@@ -530,21 +523,21 @@
       if (trail.length || inside) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, W, H); }
     }
     const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    fig.addEventListener("pointerenter", (e) => { inside = true; target = rel(e); head = null; fig.classList.add("touched"); kick(); });
-    fig.addEventListener("pointermove", (e) => { inside = true; target = rel(e); kick(); });
-    fig.addEventListener("pointerdown", (e) => { inside = true; target = rel(e); fig.classList.add("touched"); kick(); });
-    fig.addEventListener("pointerleave", () => { inside = false; head = null; });
-    fig.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") { inside = false; head = null; } });
+    fig.addEventListener("pointerenter", (e) => { inside = true; last = null; fig.classList.add("touched"); add(...rel(e)); });
+    fig.addEventListener("pointermove", (e) => { inside = true; add(...rel(e)); });
+    fig.addEventListener("pointerdown", (e) => { inside = true; fig.classList.add("touched"); add(...rel(e)); });
+    fig.addEventListener("pointerleave", () => { inside = false; last = null; kick(); });
+    fig.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") { inside = false; last = null; kick(); } });
     img.onload = size; new ResizeObserver(size).observe(fig); size();
     // a short self-demo the first time the photo scrolls into view
     new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting || matchMedia("(prefers-reduced-motion: reduce)").matches) return; o.disconnect();
       setTimeout(() => {
         if (fig.classList.contains("touched")) return;
-        let k = 0; inside = true; head = null;
-        const step = () => { if (fig.classList.contains("touched")) return; const t = k / 50;
-          target = [W * (0.15 + 0.7 * t), H * (0.55 + 0.2 * Math.sin(t * 7))]; kick();
-          if (++k <= 50) setTimeout(step, 22); else inside = false; };
+        let k = 0; last = null;
+        const step = () => { if (fig.classList.contains("touched")) return; const t = k / 40;
+          add(W * (0.2 + 0.6 * t), H * (0.72 + 0.08 * Math.sin(t * 7)));
+          if (++k <= 40) setTimeout(step, 18); else last = null; };
         step();
       }, 500);
     }, { threshold: 0.6 }).observe(fig);
