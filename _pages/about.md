@@ -254,7 +254,6 @@ latest_posts:
     </a></li>
   {% endfor %}
   </ol>
-  <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
 </section>
 
 <section class="h-sec" id="writing" data-bg="#d2d2d2">

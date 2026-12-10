@@ -843,12 +843,6 @@ body.sticky-bottom-footer, .home-body { padding-bottom: 0 !important; }
 .h-index .i-thumb { display: none; }
 .h-index a:hover { background: var(--ink); color: var(--paper) !important; padding-left: 1.4rem; }
 .h-index a:hover .i-title em, .h-index a:hover .i-num, .h-index a:hover .i-kind, .h-index a:hover .i-year { color: #bbb; }
-.h-preview {
-  position: fixed; left: 0; top: 0; width: 340px; aspect-ratio: 16/10; object-fit: cover; background: #fff;
-  border: 1px solid var(--ink); pointer-events: none; z-index: 50; opacity: 0;
-  transform: translate(-50%, -50%) scale(.85) rotate(-3deg); transition: opacity .25s, transform .25s;
-}
-.h-preview.on { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
 
 /* recently + contact */
 .h-news { list-style: none; margin: 0; padding: 1.5rem clamp(1rem, 5vw, 5rem); }

@@ -410,20 +410,6 @@
   }
 
 
-  // ===================================================================
-  // floating preview over the work index
-  // ===================================================================
-  const prev = document.getElementById("workPreview");
-  if (prev && matchMedia("(hover: hover)").matches) {
-    let x = 0, y = 0, cx = 0, cy = 0, on = false;
-    document.querySelectorAll(".h-index a").forEach((a) => {
-      a.addEventListener("pointerenter", () => { if (a.dataset.img) { prev.src = a.dataset.img; prev.classList.add("on"); on = true; } });
-      a.addEventListener("pointerleave", () => { prev.classList.remove("on"); on = false; });
-    });
-    addEventListener("pointermove", (e) => { x = e.clientX + 200; y = e.clientY; });
-    const follow = () => { cx += (x - cx) * 0.15; cy += (y - cy) * 0.15; if (on) { prev.style.left = cx + "px"; prev.style.top = cy + "px"; } requestAnimationFrame(follow); };
-    requestAnimationFrame(follow);
-  }
 })();
 
 // Tabbed sections and the Work filter
