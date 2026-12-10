@@ -1,10 +1,10 @@
 # Top menu, in order. Items with an id scroll to that homepage section; items with a url open a page.
+- { id: research, title: Research }
+- { id: projects, title: Projects }
 - { id: about, title: About }
 - { id: experience, title: Experience }
-- { id: research, title: Research }
 - { id: lab, title: Lab }
-- { id: projects, title: Projects }
-- { id: writing, title: Writing }
 - { id: tools, title: Tools }
+- { id: writing, title: Writing }
 - { id: daily, title: Daily }
 - { id: contact, title: Contact }

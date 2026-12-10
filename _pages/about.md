@@ -48,7 +48,6 @@ latest_posts:
 <section class="h-hero2" data-bg="#ffffff">
   <div class="h-intro">
     <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
-    <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
     <div class="h-introrow">
       <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
       <nav class="h-actions" aria-label="Quick links">
@@ -81,9 +80,64 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section class="h-about" id="about" data-bg="#f8f8f8">
+<section data-bg="#f8f8f8" class="h-record">
+  <h2 class="h-head">Record</h2>
+  <div class="bento">
+    <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+    <div class="b-cell"><strong data-count="240" data-prefix="~">~240</strong><p>return signals tested under pre-registered rules; one survived the sealed holdout</p></div>
+    <div class="b-cell"><strong data-count="12.5" data-suffix="%">12.5%</strong><p>a year net of costs for commodity basis momentum, out of sample (2021–2026)</p></div>
+    <div class="b-cell b-big"><strong data-count="75" data-suffix="+">75+</strong><p>startups sourced as a venture capital analyst at HUCP</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+    <div class="b-cell"><strong>Point72</strong><p>stock pitch competition: FTAI Aviation, long</p></div>
+    <div class="b-cell"><strong>Finalist</strong><p>HFAC Stock Pitch Competition, 2026: Evercore, long, $395 target</p></div>
+    <div class="b-cell"><strong>Top 10</strong><p>Crimson Global Case Competition</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section data-bg="#f1f1f1" class="h-sec" id="research">
+  <div class="h-inner">
+{% include research_body.liquid %}
+  </div>
+</section>
+
+<section data-bg="#ebebeb" class="h-work" id="projects">
+  <h2 class="h-head">Projects</h2>
+  <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
+    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
+  </div>
+  <ol class="h-index">
+  {% assign memos = site.memos | sort: "date" | reverse %}
+  {% for m in memos %}
+    {% assign hasdoc = false %}{% if m.content contains 'class="doc"' or m.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="memo{% if hasdoc %} pdf{% endif %}"><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
+      <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
+      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
+      <span class="i-year">{{ m.date | date: "%Y" }}</span>
+      <span class="i-desc">{{ m.summary | default: m.description | strip_html | truncate: 170 }}</span>
+      <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
+    </a></li>
+  {% endfor %}
+  {% assign nm = memos | size %}
+  {% assign projects = site.projects | sort: "importance" %}
+  {% for p in projects %}
+    {% assign n = forloop.index | plus: nm %}
+    {% assign hasdoc = false %}{% if p.content contains 'class="doc"' or p.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
+      <span class="i-title">{{ p.title | split: ':' | first }}</span>
+      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}{% if p.live %} <b class="i-pdf">LIVE</b>{% endif %}</span>
+      <span class="i-year">{{ p.year }}</span>
+      <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
+      {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
+    </a></li>
+  {% endfor %}
+  </ol>
+</section>
+
+<section data-bg="#e3e3e3" class="h-about" id="about">
   <span id="experience" class="anchor-alias" aria-hidden="true"></span>
-  <div class="h-label">About</div>
+  <h2 class="h-head">About</h2>
   {% assign S = site.data.cv.cv.sections %}
   <div class="tabs about-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="About and résumé">
@@ -104,11 +158,11 @@ latest_posts:
             <figcaption>Move over the photo</figcaption>
           </figure>
           <div class="h-about-text">
-<p class="reveal">I'm a first-year at Harvard studying Applied Mathematics and Economics. I care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
-<p class="reveal"><strong>Now.</strong> I'm a venture capital analyst at Harvard Undergraduate Capital Partners, where I source early-stage companies (75+ so far) and work on diligence. This fall I also interned at Dataspace AI. On my own I run <a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, a research system that has tested about 240 equity return signals under pre-registered rules; one strategy survived its sealed holdout and has been paper trading since November.</p>
-<p class="reveal"><strong>Investing.</strong> This past May I interned at Ariel Investments in Chicago, where I built three-statement models and DCFs on FactSet and pitched two stocks to the investment committee; the firm bought both. Since then I've pitched <a href="/research/ftai/">FTAI Aviation</a> in Point72's stock pitch competition, and <a href="/research/evercore/">Evercore</a>, which made the final of the Harvard Financial Analysts Club's stock pitch competition. I'm also part of Celadon Capital's Asian Leadership Initiative.</p>
-<p class="reveal"><strong>Research.</strong> Before college I worked at the University of Chicago: as a research assistant to Professor Ali Hortaçsu on how insurance companies invest in money market funds; at Booth's Roman Family Center for Decision Research, where I designed my own study of Buy Now, Pay Later adoption; and at Professor James Heckman's Center for the Economics of Human Development. I took finance and statistics courses at Booth through dual enrollment.</p>
-<p class="reveal"><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
+<p>I'm a first-year at Harvard studying Applied Mathematics and Economics. I care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
+<p><strong>Now.</strong> I'm a venture capital analyst at Harvard Undergraduate Capital Partners, where I source early-stage companies (75+ so far) and work on diligence. This fall I also interned at Dataspace AI. On my own I run <a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, a research system that has tested about 240 equity return signals under pre-registered rules; one strategy survived its sealed holdout and has been paper trading since November.</p>
+<p><strong>Investing.</strong> This past May I interned at Ariel Investments in Chicago, where I built three-statement models and DCFs on FactSet and pitched two stocks to the investment committee; the firm bought both. Since then I've pitched <a href="/research/ftai/">FTAI Aviation</a> in Point72's stock pitch competition, and <a href="/research/evercore/">Evercore</a>, which made the final of the Harvard Financial Analysts Club's stock pitch competition. I'm also part of Celadon Capital's Asian Leadership Initiative.</p>
+<p><strong>Research.</strong> Before college I worked at the University of Chicago: as a research assistant to Professor Ali Hortaçsu on how insurance companies invest in money market funds; at Booth's Roman Family Center for Decision Research, where I designed my own study of Buy Now, Pay Later adoption; and at Professor James Heckman's Center for the Economics of Human Development. I took finance and statistics courses at Booth through dual enrollment.</p>
+<p><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
 <p class="about-jump">Résumé, right here: <button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-lead">Leadership</button><button type="button" data-goto="tb-skills">Skills</button></p>
           </div>
         </div>
@@ -162,31 +216,8 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-record" data-bg="#f1f1f1">
-  <div class="h-label">Record</div>
-  <div class="bento">
-    <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
-    <div class="b-cell b-hatch" aria-hidden="true"></div>
-    <div class="b-cell"><strong data-count="240" data-prefix="~">~240</strong><p>return signals tested under pre-registered rules; one survived the sealed holdout</p></div>
-    <div class="b-cell"><strong data-count="12.5" data-suffix="%">12.5%</strong><p>a year net of costs for commodity basis momentum, out of sample (2021–2026)</p></div>
-    <div class="b-cell b-big"><strong data-count="75" data-suffix="+">75+</strong><p>startups sourced as a venture capital analyst at HUCP</p></div>
-    <div class="b-cell b-hatch" aria-hidden="true"></div>
-    <div class="b-cell"><strong>Point72</strong><p>stock pitch competition: FTAI Aviation, long</p></div>
-    <div class="b-cell"><strong>Finalist</strong><p>HFAC Stock Pitch Competition, 2026: Evercore, long, $395 target</p></div>
-    <div class="b-cell"><strong>Top 10</strong><p>Crimson Global Case Competition</p></div>
-    <div class="b-cell b-star" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg></div>
-  </div>
-</section>
-
-<section class="h-sec" id="research" data-bg="#ebebeb">
-  <div class="h-label">Research</div>
-  <div class="h-inner">
-{% include research_body.liquid %}
-  </div>
-</section>
-
-<section class="h-lab" id="lab" data-bg="#e3e3e3">
-  <div class="h-label">Lab</div>
+<section data-bg="#dbdbdb" class="h-lab" id="lab">
+  <h2 class="h-head">Lab</h2>
   <div class="tabs lab-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="Lab">
       <button role="tab" aria-selected="true" aria-controls="tp-map" id="tb-map">Market map</button>
@@ -219,86 +250,33 @@ latest_posts:
   </div>
 </section>
 
-<div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
-
-<section class="h-work" id="projects" data-bg="#dbdbdb">
-  <div class="h-label">Projects</div>
-  <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
-    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
-  </div>
-  <ol class="h-index">
-  {% assign memos = site.memos | sort: "date" | reverse %}
-  {% for m in memos %}
-    {% assign hasdoc = false %}{% if m.content contains 'class="doc"' or m.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
-    <li data-kind="memo{% if hasdoc %} pdf{% endif %}"><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
-      <span class="i-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
-      <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
-      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
-      <span class="i-year">{{ m.date | date: "%Y" }}</span>
-      <span class="i-desc">{{ m.summary | default: m.description | strip_html | truncate: 170 }}</span>
-      <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
-    </a></li>
-  {% endfor %}
-  {% assign nm = memos | size %}
-  {% assign projects = site.projects | sort: "importance" %}
-  {% for p in projects %}
-    {% assign n = forloop.index | plus: nm %}
-    {% assign hasdoc = false %}{% if p.content contains 'class="doc"' or p.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
-    <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
-      <span class="i-num">{{ n | prepend: '0' | slice: -2, 2 }}</span>
-      <span class="i-title">{{ p.title | split: ':' | first }}</span>
-      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}{% if p.live %} <b class="i-pdf">LIVE</b>{% endif %}</span>
-      <span class="i-year">{{ p.year }}</span>
-      <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
-      {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
-    </a></li>
-  {% endfor %}
-  </ol>
-</section>
-
-<section class="h-sec" id="writing" data-bg="#d2d2d2">
-  <div class="h-label">Writing</div>
-  <div class="h-inner">
-    <ol class="pj-list">
-    {% for post in site.posts limit: 10 %}
-      <li class="reveal"><a class="no-img" href="{{ post.url | relative_url }}">
-        <span class="pj-num">{{ post.date | date: "%b %d" }}</span>
-        <div><h3 class="pj-title">{{ post.title }}</h3>{% if post.description %}<p class="pj-desc">{{ post.description }}</p>{% endif %}<span class="pj-more">Read →</span></div>
-      </a></li>
-    {% endfor %}
-    </ol>
-    <p class="xp-cv" style="padding-left:0"><a href="/blog/">All writing →</a></p>
-  </div>
-</section>
-
-<section class="h-sec" id="tools" data-bg="#c9c9c9">
-  <div class="h-label">Tools</div>
+<section data-bg="#d2d2d2" class="h-sec" id="tools">
   <div class="h-inner">
 {% include optimizer.liquid %}
   </div>
 </section>
 
-<section class="h-sec" id="daily" data-bg="#c0c0c0">
-  <div class="h-label">Daily</div>
-  <div class="h-inner">
-{% include daily_body.liquid limit=3 %}
-    <p class="xp-cv" style="padding-left:0"><a href="/daily/">Every entry →</a></p>
-  </div>
+<section data-bg="#c9c9c9" class="h-more">
+  <ul class="h-more-list">
+    {% assign post = site.posts | first %}
+    <li id="writing"><span class="m-k">Writing</span><a class="m-main" href="{{ post.url | relative_url }}">{{ post.title }}</a><a class="m-all" href="/blog/">All writing</a></li>
+    {% assign d = site.daily | sort: "date" | reverse | first %}
+    <li id="daily"><span class="m-k">Daily</span><a class="m-main" href="{{ d.url | relative_url }}">{{ d.date | date: "%B %-d" }}: {{ d.writing | strip_html | truncatewords: 16 }}</a><a class="m-all" href="/daily/">Every entry</a></li>
+  </ul>
 </section>
 
-<section class="h-now" data-bg="#b7b7b7">
-  <div class="h-label">Recently</div>
+<section data-bg="#c0c0c0" class="h-now">
+  <h2 class="h-head">Recently</h2>
   <ul class="h-news">
   {% assign news = site.news | reverse %}
   {% for item in news limit: 6 %}
-    <li class="reveal"><time>{{ item.date | date: "%b %d, %Y" }}</time><span>{{ item.content | remove: '<p>' | remove: '</p>' }}</span></li>
+    <li><time>{{ item.date | date: "%b %d, %Y" }}</time><span>{{ item.content | remove: '<p>' | remove: '</p>' }}</span></li>
   {% endfor %}
   </ul>
 </section>
 
-<section class="h-contact" id="contact" data-bg="#0e0e0e">
-  <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
+<section data-bg="#0e0e0e" class="h-contact" id="contact">
+  <p>Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
   <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/assets/pdf/daniel-chang-resume.pdf" target="_blank" rel="noopener">CV</a></p>
-  <div class="h-foot-name" aria-hidden="true">Daniel Chang</div>
 </section>

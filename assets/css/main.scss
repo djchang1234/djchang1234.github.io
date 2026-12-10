@@ -1368,3 +1368,44 @@ html.landing-on #navbar { transform: translateY(-110%); opacity: 0; pointer-even
 .live-btn { display: inline-block; background: var(--pop-accent) !important; color: #fff !important; border: 0 !important; padding: .5rem 1rem !important; font-weight: 700; text-decoration: none !important; }
 .live-btn:hover { background: #7d1424 !important; }
 .live-note { color: #777; font-size: .9rem; font-style: italic; margin-left: .6rem; }
+
+/* ===== design pass (Dec 2026): real headings, one name, quiet motion ===== */
+/* section headings replace the old all-caps label bars */
+.home .h-head {
+  font-size: clamp(1.9rem, 3.6vw, 3rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.05;
+  max-width: 1100px; margin: 0 auto; padding: 2.4rem clamp(1rem, 4vw, 2rem) 1rem; text-transform: none;
+}
+.home .h-work .h-head, .home .h-now .h-head, .home .h-about .h-head, .home .h-lab .h-head { max-width: none; padding-left: clamp(1rem, 4vw, 3rem); padding-right: clamp(1rem, 4vw, 3rem); }
+.home .h-record .h-head { color: #fff; max-width: none; padding-left: 1.3rem; border-bottom: 1px solid #333; padding-bottom: 1.2rem; }
+/* the name under the stock lines is the second mention, so it steps down */
+.h-hero2 .h-name { font-size: clamp(3rem, 7vw, 7.5rem); }
+@media (max-width: 800px) { .h-hero2 .h-name { font-size: 14vw; } }
+.h-name .ch { transform: none; opacity: 1; transition: none; }
+/* projects: no running numbers, the year orders them */
+.h-index a { grid-template-columns: 1fr 11rem 4rem; }
+.h-index .i-desc { grid-column: 1 / 3; }
+.h-index a:hover { padding-left: .4rem; }
+@media (max-width: 800px) {
+  .h-index a { grid-template-columns: 1fr; }
+  .h-index .i-kind, .h-index .i-year, .h-index .i-desc, .h-index .i-thumb { grid-column: 1; }
+}
+/* writing + daily as two plain link rows */
+.h-more-list { list-style: none; margin: 0 auto; padding: 1.4rem clamp(1rem, 4vw, 3rem); }
+.h-more-list li { display: grid; grid-template-columns: 9rem 1fr auto; gap: 1.5rem; align-items: baseline; padding: 1rem 0; border-top: 1px solid #222; font-size: 1.2rem; }
+.h-more-list li:last-child { border-bottom: 1px solid #222; }
+.h-more-list .m-k { font-weight: 700; }
+.h-more-list a { color: #111 !important; }
+.h-more-list .m-all { font-size: 1rem; text-decoration: underline !important; text-decoration-color: var(--pop-accent) !important; text-underline-offset: 3px; }
+@media (max-width: 800px) { .h-more-list li { grid-template-columns: 1fr; gap: .3rem; } }
+/* contrast: small gray text stays readable as the page background darkens */
+.h-work .i-kind, .h-work .i-year, .h-work .i-title em { color: #444; }
+.h-work .i-desc { color: #2b2b2b; }
+.h-now .h-news time { color: #333; }
+.h-now .h-news li { border-bottom-color: #8a8a8a; }
+.h-sec .pj-desc, .h-sec .card-x-meta, .h-lab .lab-text p, .h-lab .lab-note { color: #2b2b2b; }
+.map-grid button b, .map-grid button span { color: inherit !important; }
+.pill-long { color: #0b6a3f !important; }
+.opt-table .muted, .opt .muted { color: #666 !important; }
+.about-jump { color: #444; }
+.tabs-bar sup { color: #555; }
+@media (max-width: 800px) { .h-record .b-hatch { display: none; } }

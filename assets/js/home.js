@@ -384,30 +384,6 @@
     }).catch(() => tapes.forEach((t) => t.parentElement.remove()));
   }
 
-  // ===================================================================
-  // giant name: letters slide up
-  // ===================================================================
-  const name = document.querySelector(".h-name");
-  if (name) {
-    name.querySelectorAll(".h-word").forEach((wd) => {
-      wd.innerHTML = [...wd.textContent].map((c, i) => `<span class="ch" style="transition-delay:${i * 40}ms">${c}</span>`).join("");
-    });
-    requestAnimationFrame(() => requestAnimationFrame(() => name.classList.add("in")));
-  }
-
-  // ===================================================================
-  // count-up numbers
-  // ===================================================================
-  const runCount = (el) => {
-    const end = parseFloat(el.dataset.count), dec = (el.dataset.count.split(".")[1] || "").length;
-    const pre = el.dataset.prefix || "", suf = el.dataset.suffix || "", t0 = performance.now(), dur = 1400;
-    const stepc = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + (end * e).toFixed(dec) + suf; if (p < 1) requestAnimationFrame(stepc); };
-    requestAnimationFrame(stepc);
-  };
-  if (!reduce && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { runCount(e.target); io.unobserve(e.target); } }), { threshold: 0.6 });
-    document.querySelectorAll("[data-count]").forEach((c) => io.observe(c));
-  }
 
 
 })();

@@ -14,15 +14,8 @@
     requestAnimationFrame(raf);
     window.lenis = lenis;
   }
-  const targets = document.querySelectorAll(".reveal, .card-x, .section-title, .memo-hero, .now-list li, .philosophy p");
-  if (reduce || !("IntersectionObserver" in window)) { targets.forEach((el) => el.classList.add("in")); return; }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  targets.forEach((el) => {
-    if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("reveal"); io.observe(el); }
-    else el.classList.add("in");
-  });
+  // no scroll-triggered fade-ins: content is simply there
+  document.querySelectorAll(".reveal, .card-x, .section-title, .memo-hero, .now-list li, .philosophy p").forEach((el) => el.classList.add("in"));
 })();
 
 // One-page navigation: menu items scroll to homepage sections and track the one in view.
