@@ -1,0 +1,9 @@
+# Homepage sections, in order. The top menu scrolls to each one.
+- { id: about, title: About }
+- { id: experience, title: Experience }
+- { id: research, title: Research }
+- { id: projects, title: Projects }
+- { id: writing, title: Writing }
+- { id: tools, title: Tools }
+- { id: daily, title: Daily }
+- { id: contact, title: Contact }

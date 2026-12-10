@@ -2,7 +2,6 @@
 layout: page
 title: Insurers and money market funds
 description: Data work for a conference-presented paper with Professor Ali Hortaçsu.
-img: /assets/img/charts/card_mmf.svg
 importance: 6
 category: research
 ---

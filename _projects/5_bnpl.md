@@ -2,7 +2,6 @@
 layout: page
 title: Buy Now, Pay Later adoption study
 description: An independent behavioral economics study at Booth's Center for Decision Research.
-img: /assets/img/charts/card_bnpl.svg
 importance: 5
 category: research
 ---

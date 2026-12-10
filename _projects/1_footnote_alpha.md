@@ -9,6 +9,11 @@ category: research
 
 **Status:** ongoing, Fall 2026. Python research codebase (~32,000 lines, 185 commits), paper trading since November 2026.
 
+## Live paper book
+
+<div id="paperBook" class="paper-book"><p class="pb-note">Loading the live paper account…</p></div>
+<script src="/assets/js/paper.js" defer></script>
+
 ## The question
 
 Investors have limited attention. Information that is slow and tedious to read, like 10-K footnotes, payout strain, the terms of convertible bonds, or quiet changes in 10-K text, might be priced late. I wanted to know whether any of it predicts stock returns **after** controlling for the standard factor models, and whether it survives trading costs.

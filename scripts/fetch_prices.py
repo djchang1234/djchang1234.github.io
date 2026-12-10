@@ -73,9 +73,12 @@ def previous_universe() -> dict[str, tuple[str, str]]:
     return {t: (m[0], m[1]) for t, m in old["meta"].items() if m[1] != "ETF"}
 
 
-TAPE = ["SPY", "QQQ", "EVR", "FTAI", "PJT", "LAZ", "HLI", "PWP", "MC", "GS", "MS", "JPM",
-        "BX", "KKR", "APO", "ARES", "NVDA", "AAPL", "MSFT", "GLD", "TLT", "HYG"]
+TAPE = ["SPY", "QQQ", "IWM", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AVGO", "LLY",
+        "UNH", "JPM", "V", "XOM", "CVX", "KO", "PG", "COST", "WMT", "HD", "CAT", "BA", "DIS",
+        "NFLX", "EVR", "FTAI", "GLD", "TLT", "HYG", "EFA", "EEM"]
 TAPE_OUT = OUT.parent / "tape.json"
+HERO = ["EVR", "FTAI", "SPY", "QQQ", "AAPL", "NVDA", "MSFT", "AMZN", "TSLA", "LLY", "XOM", "KO", "GLD", "TLT"]
+HERO_OUT = OUT.parent / "hero.json"
 
 
 def write_tape(data: dict) -> None:
@@ -91,6 +94,13 @@ def write_tape(data: dict) -> None:
         rows.append({"t": t, "w": round(r[-1] / 100, 2), "y": round((yr - 1) * 100, 1)})
     TAPE_OUT.write_text(json.dumps({"asof": data["asof"], "rows": rows}, separators=(",", ":")))
     print(f"Wrote {TAPE_OUT} : {len(rows)} tickers")
+    # homepage chart: weekly returns (bp) for a handful of tickers
+    hero = {"asof": data["asof"], "dates": data["dates"], "rf": data["rf"], "series": {}}
+    for t in HERO:
+        if t in data["r"]:
+            hero["series"][t] = {"name": data["meta"][t][0], "r": data["r"][t]}
+    HERO_OUT.write_text(json.dumps(hero, separators=(",", ":")))
+    print(f"Wrote {HERO_OUT} : {len(hero['series'])} tickers")
 
 
 def main() -> int:

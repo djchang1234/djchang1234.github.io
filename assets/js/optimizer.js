@@ -474,6 +474,7 @@
   }
 
   function writeHash() {
+    if (document.querySelector("main.home")) return; // on the one-page homepage the URL hash belongs to the section links
     const h = `t=${state.tickers.join(",")}&l=${state.look}&m=${state.model}${state.short ? "&s=1" : ""}${state.cap < 1 ? "&c=" + state.cap : ""}${state.mrp != null ? "&p=" + state.mrp : ""}`;
     history.replaceState(null, "", "#" + h);
   }
@@ -519,8 +520,13 @@
     run();
   }
 
-  fetch(root.dataset.src)
+  const load = () => fetch(root.dataset.src)
     .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then((d) => { D = d; init(); })
     .catch(() => { $("optStatus").textContent = "Couldn't load the price data. Try refreshing."; });
+  // on the homepage, wait until the optimizer is near the screen before downloading 600 KB of prices
+  if (document.querySelector("main.home") && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "800px 0px" });
+    io.observe(root);
+  } else load();
 })();

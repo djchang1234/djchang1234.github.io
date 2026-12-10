@@ -29,30 +29,42 @@ latest_posts:
   limit: 5
 ---
 
-<section class="h-strip">
-  <a class="h-mono" href="/" aria-label="Home">DC</a>
-  <div class="h-cells">
-    <div class="h-cell">Applied Mathematics &amp; Economics at Harvard, class of 2030.</div>
-    <div class="h-cell">Analyst at Harvard Undergraduate Capital Partners <span class="arrow">→</span> <a href="/cv/">Read my CV</a></div>
+<section class="h-hero2" id="top">
+  <div class="h-intro">
+    <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
+    <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
+    <div class="h-introrow">
+      <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
+      <nav class="h-actions" aria-label="Quick links">
+        <a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/cv/">CV</a>
+        <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+        <button class="h-icon" id="contrastToggle" type="button" aria-label="Switch contrast" title="Switch contrast"><i class="fa-solid fa-circle-half-stroke"></i></button>
+      </nav>
+    </div>
   </div>
-  <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-  <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
-  <button class="h-icon" id="contrastToggle" type="button" aria-label="Switch contrast" title="Switch contrast"><i class="fa-solid fa-circle-half-stroke"></i></button>
-</section>
 
-<section class="h-hero" aria-hidden="true"><canvas id="heroField"></canvas><span class="h-hero-tag">Fig. 1: forty random walks and one portfolio. Move your cursor.</span></section>
+  <div class="mkt" id="mkt">
+    <div class="mkt-top">
+      <div class="mkt-chips" role="tablist" aria-label="Choose a ticker"></div>
+      <form class="mkt-search" id="mktSearch" autocomplete="off"><input id="mktInput" list="mktList" placeholder="Any S&amp;P 500 ticker" aria-label="Chart any S&amp;P 500 ticker" maxlength="8"><datalist id="mktList"></datalist><button type="submit">Chart</button></form>
+      <div class="mkt-ranges" role="tablist" aria-label="Choose a period">
+        <button data-w="52">1Y</button><button data-w="156">3Y</button><button data-w="0" class="on">5Y</button>
+      </div>
+    </div>
+    <div class="mkt-read" aria-live="polite">
+      <div class="mkt-name"><strong id="mktTicker">EVR</strong> <span id="mktName">Evercore</span></div>
+      <div class="mkt-stats" id="mktStats"></div>
+    </div>
+    <div class="mkt-canvas"><canvas id="mktChart" aria-label="Interactive chart: growth of $100"></canvas><div class="mkt-tip" id="mktTip"></div></div>
+    <div class="mkt-foot"><span id="mktHint">Hover to read a date. Click and drag to measure a move. Crimson flags mark my pitches.</span><span id="mktAsof"></span></div>
+  </div>
+</section>
+<script>window.PITCHES = [{% for m in site.memos %}{"t": "{{ m.ticker }}", "date": "{{ m.date | date: '%Y-%m-%d' }}", "price": "{{ m.price }}", "rec": "{{ m.rec }}", "url": "{{ m.url | relative_url }}"}{% unless forloop.last %},{% endunless %}{% endfor %}];</script>
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section class="h-title">
-  <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
-  <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
-  <p class="h-role">Equity research <em>·</em> asset pricing <em>·</em> venture</p>
-</section>
-
-<div class="h-tape h-tape-rev" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
-
-<section class="h-about">
+<section class="h-about" id="about">
   <div class="h-label">About</div>
   <div class="h-about-body">
     <img class="h-photo reveal" src="/assets/img/prof_pic.jpg" alt="Daniel Chang">
@@ -64,6 +76,50 @@ latest_posts:
 <p class="reveal"><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
     </div>
   </div>
+</section>
+
+<section class="h-exp" id="experience">
+  <div class="h-label">Experience</div>
+  {% assign S = site.data.cv.cv.sections %}
+  <ol class="xp">
+  {% for e in S.Experience %}
+    <li class="xp-row reveal">
+      <div class="xp-when">{% if e.date %}{{ e.date | append: "-01" | date: "%b %Y" }}{% else %}{{ e.start_date | append: "-01" | date: "%b %Y" }} – {% if e.end_date == "present" %}Present{% else %}{{ e.end_date | append: "-01" | date: "%b %Y" }}{% endif %}{% endif %}</div>
+      <div class="xp-what">
+        <h3>{{ e.company }}</h3>
+        <p class="xp-role">{{ e.position }} <span>· {{ e.location }}</span></p>
+        <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+
+  <div class="h-label">Education</div>
+  <ol class="xp">
+  {% for e in S.Education %}
+    <li class="xp-row reveal">
+      <div class="xp-when">{{ e.start_date | append: "-01" | date: "%Y" }} – {{ e.end_date | append: "-01" | date: "%Y" }}</div>
+      <div class="xp-what">
+        <h3>{{ e.institution }}</h3>
+        <p class="xp-role">{{ e.studyType }}, {{ e.area }}</p>
+        <ul>{% for h in e.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+
+  <div class="h-label">Competitions, leadership &amp; athletics</div>
+  <ol class="xp xp-plain">
+  {% for b in S["Competitions and Programs"] %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
+  {% for b in S.Leadership %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
+  {% for b in S.Athletics %}<li class="reveal">{{ b.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
+  </ol>
+
+  <div class="h-label">Skills</div>
+  <dl class="xp-skills">
+  {% for k in S.Skills %}<div><dt>{{ k.name }}</dt><dd>{{ k.keywords | join: " · " }}</dd></div>{% endfor %}
+  </dl>
+  <p class="xp-cv"><a href="/cv/">Full CV →</a></p>
 </section>
 
 <section class="h-record">
@@ -82,9 +138,16 @@ latest_posts:
   </div>
 </section>
 
+<section class="h-sec" id="research">
+  <div class="h-label">Research</div>
+  <div class="h-inner">
+{% include research_body.liquid %}
+  </div>
+</section>
+
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
-<section class="h-work" id="work">
+<section class="h-work" id="projects">
   <div class="h-work-pin">
     <div class="h-work-capsule"><span>W</span><span>O</span><span>R</span><span>K</span></div>
   </div>
@@ -108,11 +171,41 @@ latest_posts:
       <span class="i-title">{{ p.title | split: ':' | first }}</span>
       <span class="i-kind">{{ p.category }}</span>
       <span class="i-year">{{ p.year }}</span>
-      <img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">
+      {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
     </a></li>
   {% endfor %}
   </ol>
   <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
+</section>
+
+<section class="h-sec" id="writing">
+  <div class="h-label">Writing</div>
+  <div class="h-inner">
+    <ol class="pj-list">
+    {% for post in site.posts limit: 10 %}
+      <li class="reveal"><a class="no-img" href="{{ post.url | relative_url }}">
+        <span class="pj-num">{{ post.date | date: "%b %d" }}</span>
+        <div><h3 class="pj-title">{{ post.title }}</h3>{% if post.description %}<p class="pj-desc">{{ post.description }}</p>{% endif %}<span class="pj-more">Read →</span></div>
+      </a></li>
+    {% endfor %}
+    </ol>
+    <p class="xp-cv" style="padding-left:0"><a href="/blog/">All writing →</a></p>
+  </div>
+</section>
+
+<section class="h-sec" id="tools">
+  <div class="h-label">Tools</div>
+  <div class="h-inner">
+{% include optimizer.liquid %}
+  </div>
+</section>
+
+<section class="h-sec" id="daily">
+  <div class="h-label">Daily</div>
+  <div class="h-inner">
+{% include daily_body.liquid limit=3 %}
+    <p class="xp-cv" style="padding-left:0"><a href="/daily/">Every entry →</a></p>
+  </div>
 </section>
 
 <section class="h-now">
@@ -125,7 +218,7 @@ latest_posts:
   </ul>
 </section>
 
-<section class="h-contact">
+<section class="h-contact" id="contact">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
   <div class="h-foot-name" aria-hidden="true">Daniel Chang</div>

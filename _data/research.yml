@@ -9,16 +9,13 @@ agenda:
     link: /projects/1_footnote_alpha/
   - title: Owner-operators and R&D intensity
     question: Do firms run by large owner-operators, or that spend heavily on R&D relative to their market value, earn more than their risk explains? Both pass the first stage (t = 3.76 and 2.9) and wait for confirmation.
-    img: /assets/img/charts/frontier.svg
     status: Testing
   - title: Insurers and money market funds
     question: How do insurance companies decide how much cash to hold in money market funds, and what does that demand do to short-term funding markets? Research assistant work with Professor Ali Hortaçsu.
-    img: /assets/img/charts/card_mmf.svg
     status: Ongoing
     link: /projects/6_mmf/
   - title: Buy Now, Pay Later
     question: Who adopts BNPL, and what does it say about how households price short-term credit? A study I designed and ran at Booth's Center for Decision Research.
-    img: /assets/img/charts/card_bnpl.svg
     status: Study run
     link: /projects/5_bnpl/
 

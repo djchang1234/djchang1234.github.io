@@ -2,7 +2,6 @@
 layout: page
 title: "Student loans, income risk and income-driven repayment"
 description: A two-period model of borrowing for college, and what income-driven repayment does to it.
-img: /assets/img/charts/card_idr.svg
 importance: 7
 category: research
 ---

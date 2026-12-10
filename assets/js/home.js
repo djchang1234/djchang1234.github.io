@@ -1,111 +1,348 @@
 // Homepage interactions. Structure inspired by wodniack.dev; all code our own.
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--pop-accent").trim() || "#a51c30";
+  const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d;
+  const ACCENT = () => css("--pop-accent", "#a51c30");
 
-  // contrast button
   const ct = document.getElementById("contrastToggle");
   if (ct) ct.addEventListener("click", () => window.toggleContrast && window.toggleContrast());
 
-  // --- hero: random-walk "price paths" that bend away from the cursor
-  const cv = document.getElementById("heroField");
-  if (cv) {
-    const ctx = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 };
-    const N = 40, STEPS = 140;
-    // fixed random shocks per path so each line has its own character
-    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
-    const shocks = Array.from({ length: N + 1 }, () => Array.from({ length: STEPS + 1 }, rnd));
-    const resize = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // ===================================================================
+  // Market chart: growth of $100, ticker chips, ranges, hover, drag-to-measure
+  // Data: assets/data/hero.json (weekly total returns in bp, from fetch_prices.py)
+  // ===================================================================
+  const box = document.getElementById("mkt");
+  if (box) fetch("/assets/data/hero.json").then((r) => r.json()).then(initChart).catch(() => box.remove());
+
+  function initChart(D) {
+    const cv = document.getElementById("mktChart"), ctx = cv.getContext("2d");
+    const tip = document.getElementById("mktTip"), statsEl = document.getElementById("mktStats");
+    const chipsEl = box.querySelector(".mkt-chips"), rangesEl = box.querySelector(".mkt-ranges");
+    const dates = D.dates.map((s) => new Date(s + "T00:00:00")), N = dates.length;
+    const pitches = (window.PITCHES || []).filter((p) => D.series[p.t]);
+    const tickers = Object.keys(D.series);
+    const fmtD = (d, long) => d.toLocaleDateString("en-US", long ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", year: "numeric" });
+    const pct = (x, dp = 1) => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(dp) + "%";
+    if (!matchMedia("(hover: hover)").matches) document.getElementById("mktHint").textContent = "Drag sideways across the chart to read any week. Crimson flags mark my pitches.";
+    document.getElementById("mktAsof").textContent = "Weekly total returns through " + fmtD(dates[N - 1], true);
+
+    let T = tickers[0], W = 0, hover = null, drag = null, measure = null;
+    let w = 0, h = 0, dpr = 1, pad = { l: 12, r: 64, t: 26, b: 28 };
+    let shown = null, anim = null, intro = reduce ? 1 : 0;
+
+    const addChip = (t) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.dataset.t = t; b.setAttribute("role", "tab");
+      b.innerHTML = t + (pitches.some((p) => p.t === t) ? '<i class="mkt-dot" title="I pitched this"></i>' : "");
+      b.addEventListener("click", () => setTicker(t));
+      chipsEl.appendChild(b);
     };
-    const draw = (t) => {
-      mouse.x += (mouse.tx - mouse.x) * 0.08; mouse.y += (mouse.ty - mouse.y) * 0.08;
-      ctx.clearRect(0, 0, W, H);
-      const ink = "#111";
-      for (let i = 0; i <= N; i++) {
-        const hero = i === Math.round(N * 0.62);
-        const base = H * (0.08 + 0.84 * (i / N));
-        ctx.beginPath();
-        let walk = 0;
-        for (let k = 0; k <= STEPS; k++) {
-          const x = (k / STEPS) * W;
-          walk += shocks[i][k] * 2.2;
-          const wave = Math.sin(k * 0.045 + t * 0.0006 + i * 0.35) * 10 + Math.sin(k * 0.013 - t * 0.0003 + i) * 16;
-          let y = base + wave + walk * (hero ? 0.4 : 1) - (hero ? k * 0.35 : 0);
-          const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy, R = 150;
-          if (d2 < R * R * 4) { const f = Math.exp(-d2 / (2 * R * R)); y += (dy >= 0 ? 1 : -1) * f * 55; }
-          k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    tickers.forEach(addChip);
+
+    // search: lazy-load the full universe (the optimizer's prices.json) on first use
+    const form = document.getElementById("mktSearch"), input = document.getElementById("mktInput");
+    let full = null;
+    const loadFull = () => full || (full = fetch("/assets/data/prices.json").then((r) => r.json()).then((P) => {
+      document.getElementById("mktList").innerHTML = Object.keys(P.meta).sort().map((t) => `<option value="${t}">${P.meta[t][0]}</option>`).join("");
+      return P;
+    }));
+    if (form) {
+      input.addEventListener("focus", loadFull, { once: true });
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const t = input.value.trim().toUpperCase(); if (!t) return;
+        if (!D.series[t]) {
+          const P = await loadFull();
+          if (!P.r[t]) { input.value = ""; input.placeholder = t + " isn't in the data"; return; }
+          D.series[t] = { name: P.meta[t][0], r: P.r[t] }; addChip(t);
         }
-        ctx.strokeStyle = hero ? accent() : ink;
-        ctx.lineWidth = hero ? 2.4 : 0.8;
-        ctx.globalAlpha = hero ? 1 : 0.75;
-        ctx.stroke();
+        input.value = ""; input.placeholder = "Any S&P 500 ticker"; setTicker(t);
+      });
+    }
+    rangesEl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      rangesEl.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+      W = +b.dataset.w; measure = null; retarget();
+    }));
+
+    const firstValid = (t) => D.series[t].r.findIndex((v) => v !== null);
+    const startIdx = () => Math.max(W ? N - 1 - W : 0, firstValid(T), T === "SPY" ? 0 : firstValid("SPY"));
+    // levels[k] = value of $100 invested at start, k = start..N-1
+    const levels = (t, s) => { const out = [100]; for (let k = s + 1; k < N; k++) out.push(out[out.length - 1] * (1 + (D.series[t].r[k] || 0) / 1e4)); return out; };
+
+    function target() {
+      const s = startIdx();
+      const main = levels(T, s), bench = T === "SPY" ? null : levels("SPY", s);
+      let lo = Math.min(...main, ...(bench || [])), hi = Math.max(...main, ...(bench || []));
+      const padY = (hi - lo) * 0.08; lo -= padY; hi += padY;
+      return { s, main, bench, lo, hi };
+    }
+
+    function resample(arr, n) {
+      if (!arr) return null; if (arr.length === n) return arr.slice();
+      return Array.from({ length: n }, (_, i) => arr[Math.round((i / (n - 1)) * (arr.length - 1))]);
+    }
+    function retarget() {
+      const to = target();
+      if (!shown || reduce) { shown = to; draw(); stats(); return; }
+      const from = { ...shown, main: resample(shown.main, to.main.length), bench: resample(shown.bench || to.bench, to.main.length) };
+      anim = { from, to, t0: performance.now() };
+      stats();
+      requestAnimationFrame(step);
+    }
+    function step(now) {
+      if (!anim) return;
+      const p = Math.min(1, (now - anim.t0) / 550), e = 1 - Math.pow(1 - p, 3);
+      const L = (a, b) => a + (b - a) * e, A = anim.from, B = anim.to;
+      shown = {
+        s: B.s, main: B.main.map((v, i) => L(A.main[i], v)),
+        bench: B.bench ? B.bench.map((v, i) => L(A.bench ? A.bench[i] : v, v)) : null,
+        lo: L(A.lo, B.lo), hi: L(A.hi, B.hi),
+      };
+      draw();
+      if (p < 1) requestAnimationFrame(step); else { shown = B; anim = null; draw(); }
+    }
+    function setTicker(t) {
+      T = t; measure = null; hover = null;
+      chipsEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+      document.getElementById("mktTicker").textContent = t;
+      document.getElementById("mktName").textContent = D.series[t].name;
+      retarget();
+    }
+
+    // geometry
+    const X = (i) => pad.l + (i / Math.max(1, shown.main.length - 1)) * (w - pad.l - pad.r);
+    const Y = (v) => pad.t + (1 - (v - shown.lo) / (shown.hi - shown.lo)) * (h - pad.t - pad.b);
+    const idxAt = (px) => Math.max(0, Math.min(shown.main.length - 1, Math.round(((px - pad.l) / (w - pad.l - pad.r)) * (shown.main.length - 1))));
+
+    function niceTicks(lo, hi, n = 4) {
+      const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const stepv = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw);
+      const out = []; for (let v = Math.ceil(lo / stepv) * stepv; v <= hi; v += stepv) out.push(v); return out;
+    }
+
+    function draw() {
+      if (!shown || !w) return;
+      const ink = "#111", acc = ACCENT();
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = "12px 'Times New Roman', Times, serif"; ctx.textBaseline = "middle";
+
+      // grid + y labels
+      niceTicks(shown.lo, shown.hi).forEach((v) => {
+        const y = Y(v);
+        ctx.strokeStyle = "#ececec"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+        ctx.fillStyle = "#888"; ctx.textAlign = "left"; ctx.fillText("$" + Math.round(v), w - pad.r + 8, y);
+      });
+      // x labels: each January (or each quarter on 1Y)
+      ctx.textAlign = "center"; ctx.fillStyle = "#888";
+      let lastM = -1;
+      for (let i = 0; i < shown.main.length; i++) {
+        const d = dates[shown.s + i], m = d.getMonth();
+        const mark = W === 52 ? (m % 3 === 0 && m !== lastM) : (m === 0 && lastM === 11);
+        if (mark) {
+          const x = X(i); ctx.fillText(W === 52 ? fmtD(d) : String(d.getFullYear()), x, h - 10);
+          ctx.strokeStyle = "#f3f3f3"; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        }
+        lastM = m;
       }
-      ctx.globalAlpha = 1;
-    };
-    let raf, visible = true;
-    const loop = (t) => { if (visible) draw(t); raf = requestAnimationFrame(loop); };
-    resize(); addEventListener("resize", resize);
-    cv.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; });
-    cv.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = -1e4; });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
-    if (reduce) draw(0); else raf = requestAnimationFrame(loop);
+
+      const clipW = pad.l + intro * (w - pad.l);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, clipW, h); ctx.clip();
+
+      // measure band
+      if (measure) {
+        const [a, b] = [Math.min(measure.a, measure.b), Math.max(measure.a, measure.b)];
+        const up = shown.main[b] >= shown.main[a];
+        ctx.fillStyle = up ? "rgba(15,123,74,.08)" : "rgba(165,28,48,.08)";
+        ctx.fillRect(X(a), pad.t, X(b) - X(a), h - pad.t - pad.b);
+      }
+      // benchmark
+      if (shown.bench) {
+        ctx.beginPath(); shown.bench.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
+        ctx.strokeStyle = "#b5b5b5"; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      // area + line
+      const g = ctx.createLinearGradient(0, pad.t, 0, h - pad.b);
+      g.addColorStop(0, "rgba(165,28,48,.16)"); g.addColorStop(1, "rgba(165,28,48,0)");
+      ctx.beginPath(); shown.main.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
+      ctx.lineTo(X(shown.main.length - 1), h - pad.b); ctx.lineTo(X(0), h - pad.b); ctx.closePath();
+      ctx.fillStyle = g; ctx.fill();
+      ctx.beginPath(); shown.main.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
+      ctx.strokeStyle = acc; ctx.lineWidth = 2.2; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.restore();
+
+      // last value pill
+      if (intro >= 1) {
+        const lv = shown.main[shown.main.length - 1], y = Y(lv);
+        ctx.fillStyle = acc; ctx.beginPath(); ctx.arc(X(shown.main.length - 1), y, 3.5, 0, 7); ctx.fill();
+        roundRect(w - pad.r + 4, y - 10, pad.r - 6, 20, 3); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText("$" + lv.toFixed(0), w - pad.r + 9, y + 0.5);
+      }
+
+      // pitch flags
+      pitches.filter((p) => p.t === T).forEach((p) => {
+        const pi = dates.findIndex((d) => d >= new Date(p.date + "T00:00:00"));
+        const i = (pi < 0 ? N - 1 : pi) - shown.s; if (i < 0) return;
+        const x = X(i);
+        ctx.strokeStyle = acc; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pad.t - 8); ctx.lineTo(x, h - pad.b); ctx.stroke(); ctx.setLineDash([]);
+        const label = "Pitched " + p.rec.toLowerCase() + " · " + fmtD(new Date(p.date + "T00:00:00"));
+        ctx.font = "bold 12px 'Times New Roman', Times, serif";
+        const tw = ctx.measureText(label).width + 14, lx = Math.min(x - 4, w - pad.r - tw);
+        ctx.fillStyle = acc; roundRect(lx, pad.t - 22, tw, 18, 3); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(label, lx + 7, pad.t - 12.5);
+        ctx.font = "12px 'Times New Roman', Times, serif";
+        p._hit = { x0: lx, x1: lx + tw, y0: pad.t - 22, y1: pad.t - 4 };
+      });
+
+      // crosshair
+      if (hover !== null && intro >= 1) {
+        const x = X(hover), v = shown.main[hover], y = Y(v);
+        ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b); ctx.stroke();
+        ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = ACCENT(); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); ctx.stroke();
+        if (shown.bench) { ctx.fillStyle = "#999"; ctx.beginPath(); ctx.arc(x, Y(shown.bench[hover]), 3, 0, 7); ctx.fill(); }
+      }
+    }
+    function roundRect(x, y, rw, rh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + rw, y, x + rw, y + rh, r); ctx.arcTo(x + rw, y + rh, x, y + rh, r); ctx.arcTo(x, y + rh, x, y, r); ctx.arcTo(x, y, x + rw, y, r); ctx.closePath(); }
+
+    // statistics over [a, b] (indices into the shown window)
+    function calc(a, b) {
+      const s = target().s, A = s + a, B = s + b;
+      const r = [], m = [], rf = [];
+      for (let k = A + 1; k <= B; k++) { r.push((D.series[T].r[k] || 0) / 1e4); m.push((D.series.SPY.r[k] || 0) / 1e4); rf.push((D.rf[k] || 0) / 1e4); }
+      const n = r.length; if (n < 2) return null;
+      const mean = (x) => x.reduce((p, q) => p + q, 0) / x.length;
+      let lvl = 1, peak = 1, mdd = 0, mk = 1;
+      r.forEach((x, i) => { lvl *= 1 + x; peak = Math.max(peak, lvl); mdd = Math.min(mdd, lvl / peak - 1); mk *= 1 + m[i]; });
+      const ex = r.map((x, i) => x - rf[i]), mu = mean(ex), sd = Math.sqrt(mean(r.map((x) => (x - mean(r)) ** 2)));
+      const mm = mean(m), cov = mean(r.map((x, i) => (x - mean(r)) * (m[i] - mm))), vm = mean(m.map((x) => (x - mm) ** 2));
+      return { tot: lvl - 1, cagr: Math.pow(lvl, 52 / n) - 1, vol: sd * Math.sqrt(52), sharpe: (mu / sd) * Math.sqrt(52), mdd, beta: cov / vm, spy: mk - 1, n, A, B };
+    }
+    function stats() {
+      const S = target();
+      const a = measure ? Math.min(measure.a, measure.b) : 0, b = measure ? Math.max(measure.a, measure.b) : S.main.length - 1;
+      const c = calc(a, b); if (!c) return;
+      const cell = (k, v, cls = "") => `<div><span>${k}</span><strong class="${cls}">${v}</strong></div>`;
+      const span = measure ? `${fmtD(dates[c.A])} → ${fmtD(dates[c.B])}` : (W ? (W / 52) + "-year" : "Full period");
+      statsEl.innerHTML =
+        cell(measure ? "Measured" : "Period", span) +
+        cell("Return", pct(c.tot), c.tot >= 0 ? "up" : "dn") +
+        cell("Per year", pct(c.cagr), c.cagr >= 0 ? "up" : "dn") +
+        cell("Volatility", (c.vol * 100).toFixed(1) + "%") +
+        cell("Sharpe", c.sharpe.toFixed(2)) +
+        cell("Max drawdown", pct(c.mdd), "dn") +
+        (T === "SPY" ? "" : cell("Beta", c.beta.toFixed(2)) + cell("S&P 500", pct(c.spy), c.spy >= 0 ? "up" : "dn"));
+    }
+
+    function showTip(i, px, py) {
+      const d = dates[shown.s + i], v = shown.main[i];
+      tip.innerHTML = `<b>${fmtD(d, true)}</b><br>${T} $${v.toFixed(2)} <em class="${v >= 100 ? "up" : "dn"}">${pct(v / 100 - 1)}</em>` +
+        (shown.bench ? `<br><span class="muted">S&amp;P 500 $${shown.bench[i].toFixed(2)}</span>` : "");
+      tip.style.opacity = 1;
+      const left = Math.min(px + 14, w - tip.offsetWidth - 4);
+      tip.style.transform = `translate(${left}px, ${Math.max(4, py - tip.offsetHeight - 12)}px)`;
+    }
+
+    // pointer
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener("pointerdown", (e) => {
+      const p = pos(e);
+      const flag = pitches.find((f) => f.t === T && f._hit && p.x >= f._hit.x0 && p.x <= f._hit.x1 && p.y >= f._hit.y0 && p.y <= f._hit.y1);
+      if (flag) { location.href = flag.url; return; }
+      if (e.pointerType === "touch") return;
+      drag = { a: idxAt(p.x), moved: false }; cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!shown) return;
+      const p = pos(e); hover = idxAt(p.x);
+      const onFlag = pitches.some((f) => f.t === T && f._hit && p.x >= f._hit.x0 && p.x <= f._hit.x1 && p.y >= f._hit.y0 && p.y <= f._hit.y1);
+      cv.style.cursor = onFlag ? "pointer" : "crosshair";
+      if (drag && Math.abs(hover - drag.a) > 0) { drag.moved = true; measure = { a: drag.a, b: hover }; stats(); }
+      draw(); showTip(hover, X(hover), Y(shown.main[hover]));
+    });
+    cv.addEventListener("pointerup", () => { if (drag && !drag.moved && measure) { measure = null; stats(); } drag = null; draw(); });
+    cv.addEventListener("pointerleave", () => { if (drag) return; hover = null; tip.style.opacity = 0; draw(); });
+    cv.tabIndex = 0;
+    cv.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Escape"].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === "Escape") { hover = null; measure = null; tip.style.opacity = 0; stats(); draw(); return; }
+      hover = Math.max(0, Math.min(shown.main.length - 1, (hover ?? shown.main.length - 1) + (e.key === "ArrowLeft" ? -1 : 1)));
+      draw(); showTip(hover, X(hover), Y(shown.main[hover]));
+    });
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = cv.clientWidth; h = cv.clientHeight; pad.r = w < 500 ? 50 : 64;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); draw();
+    }
+    new ResizeObserver(resize).observe(cv);
+    setTicker(T); resize();
+    if (!reduce) {
+      const t0 = performance.now();
+      const grow = (now) => { intro = Math.min(1, (now - t0) / 1400); intro = 1 - Math.pow(1 - intro, 3); draw(); if (intro < 1) requestAnimationFrame(grow); };
+      requestAnimationFrame(grow);
+    }
   }
 
-  // --- ticker tapes from assets/data/tape.json (refreshed by the daily price job)
+  // ===================================================================
+  // ticker tapes
+  // ===================================================================
   const tapes = document.querySelectorAll("[data-tape] .h-tape-track");
   if (tapes.length) {
     fetch("/assets/data/tape.json").then((r) => r.json()).then((d) => {
       const fmt = (v) => (v > 0 ? "+" : "") + v.toFixed(Math.abs(v) < 10 ? 2 : 1) + "%";
       const items = d.rows.map((r) =>
-        `<span class="tk"><b>${r.t}</b><span class="${r.w >= 0 ? "up" : "dn"}">${r.w >= 0 ? "▲" : "▼"} ${fmt(r.w)}</span> <span class="sep">wk</span> · <span class="${r.y >= 0 ? "up" : "dn"}">${fmt(r.y)}</span> <span class="sep">1y</span></span>`);
-      const head = `<span class="tk"><b>WEEK ENDING ${d.asof}</b></span>`;
-      const html = [head, ...items].join("");
-      tapes.forEach((t, i) => { t.innerHTML = html + html; if (i % 2) t.style.animationDuration = "75s"; });
+        `<span class="tk"><b>${r.t}</b><span class="${r.w >= 0 ? "up" : "dn"}">${r.w >= 0 ? "▲" : "▼"} ${fmt(r.w)}</span> <span class="sep">wk</span> <span class="${r.y >= 0 ? "up" : "dn"}">${fmt(r.y)}</span> <span class="sep">1y</span></span>`);
+      const html = [`<span class="tk"><b>WEEK ENDING ${d.asof}</b></span>`, ...items].join("");
+      tapes.forEach((t, i) => { t.innerHTML = html + html; if (i % 2) t.style.animationDirection = "reverse"; });
     }).catch(() => tapes.forEach((t) => t.parentElement.remove()));
   }
 
-  // --- giant name: split into letters and slide them up
+  // ===================================================================
+  // giant name: letters slide up
+  // ===================================================================
   const name = document.querySelector(".h-name");
   if (name) {
-    name.querySelectorAll(".h-word").forEach((w) => {
-      w.innerHTML = [...w.textContent].map((c, i) => `<span class="ch" style="transition-delay:${i * 45}ms">${c}</span>`).join("");
+    name.querySelectorAll(".h-word").forEach((wd) => {
+      wd.innerHTML = [...wd.textContent].map((c, i) => `<span class="ch" style="transition-delay:${i * 40}ms">${c}</span>`).join("");
     });
     requestAnimationFrame(() => requestAnimationFrame(() => name.classList.add("in")));
   }
 
-  // --- count-up numbers in the record grid
-  const counters = document.querySelectorAll("[data-count]");
+  // ===================================================================
+  // count-up numbers
+  // ===================================================================
   const runCount = (el) => {
     const end = parseFloat(el.dataset.count), dec = (el.dataset.count.split(".")[1] || "").length;
     const pre = el.dataset.prefix || "", suf = el.dataset.suffix || "", t0 = performance.now(), dur = 1400;
-    const step = (t) => {
-      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = pre + (end * e).toFixed(dec) + suf;
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    const stepc = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = pre + (end * e).toFixed(dec) + suf; if (p < 1) requestAnimationFrame(stepc); };
+    requestAnimationFrame(stepc);
   };
   if (!reduce && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { runCount(e.target); io.unobserve(e.target); } }), { threshold: 0.6 });
-    counters.forEach((c) => io.observe(c));
+    document.querySelectorAll("[data-count]").forEach((c) => io.observe(c));
   }
 
-  // --- WORK capsule widens as you scroll through it
+  // ===================================================================
+  // WORK capsule widens with scroll
+  // ===================================================================
   const pin = document.querySelector(".h-work-pin");
   if (pin && !reduce) {
+    let ticking = false;
     const onScroll = () => {
-      const r = pin.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.9)));
-      pin.style.setProperty("--wp", p.toFixed(3));
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const r = pin.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.9)));
+        pin.style.setProperty("--wp", p.toFixed(3)); ticking = false;
+      });
     };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
   } else if (pin) pin.style.setProperty("--wp", 1);
 
-  // --- floating preview that follows the cursor over the work index
+  // ===================================================================
+  // floating preview over the work index
+  // ===================================================================
   const prev = document.getElementById("workPreview");
   if (prev && matchMedia("(hover: hover)").matches) {
     let x = 0, y = 0, cx = 0, cy = 0, on = false;
@@ -114,7 +351,7 @@
       a.addEventListener("pointerleave", () => { prev.classList.remove("on"); on = false; });
     });
     addEventListener("pointermove", (e) => { x = e.clientX + 200; y = e.clientY; });
-    const follow = () => { cx += (x - cx) * 0.15; cy += (y - cy) * 0.15; if (on) prev.style.left = cx + "px", prev.style.top = cy + "px"; requestAnimationFrame(follow); };
+    const follow = () => { cx += (x - cx) * 0.15; cy += (y - cy) * 0.15; if (on) { prev.style.left = cx + "px"; prev.style.top = cy + "px"; } requestAnimationFrame(follow); };
     requestAnimationFrame(follow);
   }
 })();

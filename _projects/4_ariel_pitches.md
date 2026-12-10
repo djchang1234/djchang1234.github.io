@@ -2,7 +2,6 @@
 layout: page
 title: Buy-side stock pitches at Ariel Investments
 description: Two pitches to the investment committee of a $10B value manager. Both were adopted into the portfolio.
-img: /assets/img/charts/card_ariel.svg
 importance: 4
 category: finance
 ---
