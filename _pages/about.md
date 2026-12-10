@@ -31,7 +31,9 @@ latest_posts:
 
 
 
-<section class="h-hero2 h-top" id="top">
+<section class="h-hero" id="top" data-bg="#ffffff"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: every line is a stock's last five years. Crimson lines are ones I've pitched. Hover to name one; click to chart it.</span></section>
+
+<section class="h-hero2" data-bg="#ffffff">
   <div class="h-intro">
     <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
     <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
@@ -47,11 +49,6 @@ latest_posts:
     </div>
   </div>
 
-</section>
-
-<section class="h-hero" id="field"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: fifty-four stocks, one line each, weekly since Dec 2021, best five-year return at the top. Crimson: ones I've pitched. Hover to read any week; click to chart it.</span></section>
-
-<section class="h-hero2 h-mktwrap">
   <div class="mkt" id="mkt">
     <div class="mkt-top">
       <div class="mkt-chips" role="tablist" aria-label="Choose a ticker"></div>
@@ -72,7 +69,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section class="h-about" id="about">
+<section class="h-about" id="about" data-bg="#f6f1e8">
   <span id="experience" class="anchor-alias" aria-hidden="true"></span>
   <div class="h-label">About</div>
   {% assign S = site.data.cv.cv.sections %}
@@ -150,7 +147,7 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-record">
+<section class="h-record" data-bg="#f6f1e8">
   <div class="h-label">Record</div>
   <div class="bento">
     <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
@@ -166,7 +163,14 @@ latest_posts:
   </div>
 </section>
 
-<section class="h-lab" id="lab">
+<section class="h-sec" id="research" data-bg="#ecf0f4">
+  <div class="h-label">Research</div>
+  <div class="h-inner">
+{% include research_body.liquid %}
+  </div>
+</section>
+
+<section class="h-lab" id="lab" data-bg="#f7eaec">
   <div class="h-label">Lab</div>
   <div class="tabs lab-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="Lab">
@@ -202,10 +206,8 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
-<section class="h-work" id="projects">
-  <div class="h-work-pin">
-    <div class="h-work-capsule"><span>W</span><span>O</span><span>R</span><span>K</span></div>
-  </div>
+<section class="h-work" id="projects" data-bg="#ffffff">
+  <div class="h-label">Work</div>
   <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
     <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
   </div>
@@ -240,7 +242,37 @@ latest_posts:
   <img class="h-preview" id="workPreview" alt="" aria-hidden="true">
 </section>
 
-<section class="h-now">
+<section class="h-sec" id="writing" data-bg="#f3efe3">
+  <div class="h-label">Writing</div>
+  <div class="h-inner">
+    <ol class="pj-list">
+    {% for post in site.posts limit: 10 %}
+      <li class="reveal"><a class="no-img" href="{{ post.url | relative_url }}">
+        <span class="pj-num">{{ post.date | date: "%b %d" }}</span>
+        <div><h3 class="pj-title">{{ post.title }}</h3>{% if post.description %}<p class="pj-desc">{{ post.description }}</p>{% endif %}<span class="pj-more">Read →</span></div>
+      </a></li>
+    {% endfor %}
+    </ol>
+    <p class="xp-cv" style="padding-left:0"><a href="/blog/">All writing →</a></p>
+  </div>
+</section>
+
+<section class="h-sec" id="tools" data-bg="#eaf2ed">
+  <div class="h-label">Tools</div>
+  <div class="h-inner">
+{% include optimizer.liquid %}
+  </div>
+</section>
+
+<section class="h-sec" id="daily" data-bg="#f6f1e8">
+  <div class="h-label">Daily</div>
+  <div class="h-inner">
+{% include daily_body.liquid limit=3 %}
+    <p class="xp-cv" style="padding-left:0"><a href="/daily/">Every entry →</a></p>
+  </div>
+</section>
+
+<section class="h-now" data-bg="#f2f2f2">
   <div class="h-label">Recently</div>
   <ul class="h-news">
   {% assign news = site.news | reverse %}
@@ -250,7 +282,7 @@ latest_posts:
   </ul>
 </section>
 
-<section class="h-contact" id="contact">
+<section class="h-contact" id="contact" data-bg="#f7eaec">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
   <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/cv/">CV</a></p>

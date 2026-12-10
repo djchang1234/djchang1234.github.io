@@ -17,140 +17,86 @@
   heroData.then(initField).catch(() => {});
 
   // ===================================================================
-  // Hero field: every line is one real stock's 5-year path (weekly, log
-  // scale), stacked like a ridgeline and labeled with its ticker at the right.
-  // The lines plot themselves in on load; hover shows a crosshair with the
-  // date and that stock's return to that week; click charts it below.
-  // Crimson = stocks I've pitched. No smoothing or decoration: data only.
+  // Hero field: every line is a real stock's 5-year path (weekly, log scale),
+  // stacked like a ridgeline. Lines bend away from the cursor; hover names the
+  // stock, click opens it in the chart below. Crimson = stocks I've pitched.
   // ===================================================================
   function initField(D) {
     const cv = document.getElementById("heroField"); if (!cv) return;
     const ctx = cv.getContext("2d"), label = document.getElementById("heroLabel");
     const pitched = new Set((window.PITCHES || []).map((p) => p.t));
-    const N = D.dates.length, dates = D.dates.map((s) => new Date(s + "T00:00:00"));
-    const fmt = (d) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    const N = D.dates.length;
+    // build each stock's log-level path, then scale to its own range
     const lines = Object.entries(D.series).map(([t, s]) => {
-      const first = Math.max(0, s.r.findIndex((v) => v !== null));
+      const first = s.r.findIndex((v) => v !== null);
       let lv = 0; const path = s.r.map((v, k) => (k <= first ? 0 : (lv += Math.log(1 + (v || 0) / 1e4))));
-      const live = path.slice(first), lo = Math.min(...live), hi = Math.max(...live);
-      return { t, name: s.name, path, lo, hi, first, hot: pitched.has(t) };
+      const live = path.slice(Math.max(0, first)), lo = Math.min(...live), hi = Math.max(...live);
+      return { t, name: s.name, path, lo, hi, first, tot: Math.exp(path[N - 1] - path[Math.max(0, first)]) - 1, hot: pitched.has(t) };
     });
-    // order by 5-year return so the ridgeline reads best (top) to worst (bottom)
-    lines.sort((a, b) => (b.path[N - 1] - b.path[b.first]) - (a.path[N - 1] - a.path[a.first]));
-    const yearIdx = []; dates.forEach((d, k) => { if (k && d.getFullYear() !== dates[k - 1].getFullYear()) yearIdx.push(k); });
-
-    let W = 0, H = 0, dpr = 1, gutter = 0, top = 0, band = 0, amp = 0;
-    let pressed = null, hoverK = null, hoverY = null, hoverLine = null, prog = reduce ? 1 : 0, t0 = null, dirty = true;
-    const geo = [];
-    const resize = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      gutter = W < 640 ? 8 : 58; top = 26;
-      band = (H - top - 40) / lines.length; amp = Math.min(band * 6, H * 0.2);
-      lines.forEach((L, i) => {
-        const base = top + amp + band * i;
-        geo[i] = L.path.map((v, k) => k < L.first ? null : base - ((v - L.lo) / Math.max(1e-6, L.hi - L.lo)) * amp);
-      });
-      dirty = true;
-    };
-    const X = (k) => (k / (N - 1)) * (W - gutter);
-
-    const draw = () => {
+    // shuffle deterministically so neighbours differ
+    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = lines.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lines[i], lines[j]] = [lines[j], lines[i]]; }
+    let W = 0, H = 0, dpr = 1, mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 }, hoverLine = null, visible = true;
+    const STEP = 2; // sample every 2nd week
+    const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const ys = []; // computed y arrays for hit-testing
+    const draw = (time) => {
+      mouse.x += (mouse.tx - mouse.x) * 0.09; mouse.y += (mouse.ty - mouse.y) * 0.09;
       ctx.clearRect(0, 0, W, H);
-      const kMax = Math.round(prog * (N - 1));
-      // year grid
-      ctx.font = "11px 'Times New Roman', serif"; ctx.textBaseline = "top"; ctx.fillStyle = "#888"; ctx.strokeStyle = "#000"; ctx.globalAlpha = 0.08; ctx.lineWidth = 1;
-      yearIdx.forEach((k) => { ctx.beginPath(); ctx.moveTo(X(k) + 0.5, top - 6); ctx.lineTo(X(k) + 0.5, H - 30); ctx.stroke(); });
-      ctx.globalAlpha = 1; yearIdx.forEach((k) => ctx.fillText(dates[k].getFullYear(), X(k) + 4, 8));
-      // lines
-      const ends = [];
+      const n = lines.length, band = (H * 0.8) / n, amp = Math.min(band * 7, H * 0.22);
+      let best = null, bestD = hoverLine ? 26 : 18;
       lines.forEach((L, i) => {
-        const g = geo[i]; if (!g || L.first > kMax) return;
+        const base = H * 0.06 + band * (i + 0.5) + amp * 0.55;
+        const pts = [];
+        for (let k = Math.max(0, L.first); k < N; k += STEP) {
+          const x = (k / (N - 1)) * W;
+          const norm = (L.path[k] - L.lo) / Math.max(1e-6, L.hi - L.lo);
+          const held = L === hoverLine; // the line you're aiming at stays still inside the bubble
+          let y = base - norm * amp + (held ? 0 : Math.sin(k * 0.05 + time * 0.0005 + i * 0.4) * band * 0.18);
+          const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy, R = 120;
+          if (!held && d2 < R * R * 5) y += (dy >= 0 ? 1 : -1) * Math.exp(-d2 / (2 * R * R)) * 42;
+          pts.push([x, y]);
+          if (Math.abs(x - mouse.tx) < (W / N) * STEP) { const dd = Math.abs(y - mouse.ty) - (held ? 10 : 0); if (dd < bestD) { bestD = dd; best = L; } }
+        }
+        ys[i] = pts;
         const on = hoverLine === L;
-        ctx.beginPath();
-        for (let k = L.first; k <= kMax; k++) k === L.first ? ctx.moveTo(X(k), g[k]) : ctx.lineTo(X(k), g[k]);
-        ctx.strokeStyle = L.hot && !on ? ACCENT() : "#111";
-        ctx.globalAlpha = on ? 1 : L.hot ? 0.95 : hoverLine ? 0.18 : 0.55;
-        ctx.lineWidth = on ? 2.4 : L.hot ? 1.8 : 0.75;
+        ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.strokeStyle = on ? "#111" : (L.hot ? ACCENT() : "#111");
+        ctx.globalAlpha = on ? 1 : (L.hot ? 0.95 : (hoverLine ? 0.25 : 0.6));
+        ctx.lineWidth = on ? 2.6 : (L.hot ? 2 : 0.8);
         ctx.stroke();
-        ends.push({ L, y: g[kMax], on });
       });
       ctx.globalAlpha = 1;
-      // ticker labels in the right gutter, nudged apart so they never overlap
-      if (gutter > 20) {
-        ctx.font = "9px 'Times New Roman', serif"; ctx.textBaseline = "middle";
-        ends.sort((a, b) => a.y - b.y);
-        let last = -1e9;
-        ends.forEach((e) => {
-          const must = e.on || e.L.hot, y = Math.max(e.y, last + 9.5);
-          if (y - e.y > 14 && !must) return;
-          last = y;
-          ctx.fillStyle = e.on ? "#111" : e.L.hot ? ACCENT() : "#777";
-          ctx.font = (e.on || e.L.hot ? "bold " : "") + "9px 'Times New Roman', serif";
-          ctx.fillText(e.L.t, X(kMax) + 6, y);
-        });
-      }
-      // playhead during the draw-in, crosshair on hover
-      const k = hoverK !== null ? hoverK : (prog < 1 ? kMax : null);
-      if (k !== null) {
-        ctx.strokeStyle = "#111"; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
-        ctx.beginPath(); ctx.moveTo(X(k) + 0.5, top - 6); ctx.lineTo(X(k) + 0.5, H - 30); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-        const txt = fmt(dates[k]); ctx.font = "bold 11px 'Times New Roman', serif"; ctx.textBaseline = "top";
-        const tw = ctx.measureText(txt).width, tx = Math.min(Math.max(2, X(k) - tw / 2 - 4), W - gutter - tw - 8);
-        ctx.fillStyle = "#111"; ctx.fillRect(tx, 6, tw + 8, 16); ctx.fillStyle = "#fff"; ctx.fillText(txt, tx + 4, 8);
-        if (hoverLine) { const i = lines.indexOf(hoverLine), y = geo[i][k]; if (y != null) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(X(k), y, 3.5, 0, 7); ctx.fill(); } }
-      }
-      if (pressed) { // ripple where the line was pressed
-        const u = (performance.now() - pressed.t) / 450;
-        if (u < 1) { ctx.strokeStyle = ACCENT(); ctx.globalAlpha = 1 - u; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pressed.x, pressed.y, 6 + u * 34, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; dirty = true; }
-        else pressed = null;
-      }
-    };
-
-    const pick = (mx, my, cap = 22) => {
-      const k = Math.max(0, Math.min(N - 1, Math.round((Math.min(mx, W - gutter) / (W - gutter)) * (N - 1))));
-      let best = null, bd = cap;
-      lines.forEach((L, i) => { const y = geo[i][k]; if (y != null && Math.abs(y - my) < bd) { bd = Math.abs(y - my); best = L; } });
-      return { k, best };
-    };
-    const setHover = (mx, my) => {
-      if (mx > W - gutter) mx = W - gutter;
-      const { k, best } = pick(mx, my);
-      hoverK = k; hoverY = my; dirty = true;
-      if (best !== hoverLine || best) {
+      if (best !== hoverLine) {
         hoverLine = best;
         if (best) {
-          const r = Math.exp(best.path[k] - best.path[best.first]) - 1, since = fmt(dates[best.first]);
-          const pct = (r >= 0 ? "+" : "−") + Math.abs(r * 100).toFixed(0) + "%";
-          label.innerHTML = `<b>${best.t}</b> ${best.name} <span class="${r >= 0 ? "up" : "dn"}">${pct}</span> <em>${since} → ${fmt(dates[k])} · click to chart</em>`;
+          const pct = (best.tot >= 0 ? "+" : "−") + Math.abs(best.tot * 100).toFixed(0) + "%";
+          label.innerHTML = `<b>${best.t}</b> ${best.name} <span class="${best.tot >= 0 ? "up" : "dn"}">${pct}</span> <em>5y · click to chart</em>`;
           label.classList.add("on");
-          label.style.transform = `translate(${Math.min(mx + 16, W - label.offsetWidth - 8)}px, ${Math.max(28, my - 38)}px)`;
         } else label.classList.remove("on");
-        cv.style.cursor = "pointer";
+        cv.style.cursor = best ? "pointer" : "crosshair";
       }
+      if (label.classList.contains("on")) label.style.transform = `translate(${Math.min(mouse.tx + 16, W - label.offsetWidth - 8)}px, ${Math.max(8, mouse.ty - 36)}px)`;
     };
-    const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    cv.addEventListener("pointermove", (e) => setHover(...rel(e)));
-    cv.addEventListener("pointerdown", (e) => setHover(...rel(e)));
-    cv.addEventListener("pointerleave", () => { hoverK = hoverLine = null; label.classList.remove("on"); dirty = true; });
-    cv.addEventListener("click", (e) => {
-      // any click counts: take the nearest line, flash it, then chart it
-      const [cx, cy] = rel(e), { k, best } = pick(cx, cy, Infinity);
-      if (!best || !window.mktSelect) return;
-      hoverLine = best; hoverK = k; pressed = { x: X(k), y: geo[lines.indexOf(best)][k] ?? cy, t: performance.now() }; dirty = true;
-      window.mktSelect(best.t);
-      setTimeout(() => {
-        const m = document.getElementById("mkt");
-        if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
-      }, 380);
-    });
+    const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
     resize(); new ResizeObserver(resize).observe(cv);
-    const loop = (t) => {
-      if (prog < 1) { if (t0 === null) t0 = t; const u = Math.min(1, (t - t0) / 3200); prog = 1 - Math.pow(1 - u, 2); dirty = true; }
-      if (dirty) { draw(); dirty = false; }
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
+    const pos = (e) => { const r = cv.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; };
+    cv.addEventListener("pointermove", pos);
+    cv.addEventListener("pointerdown", (e) => { pos(e); if (e.pointerType === "touch") { mouse.x = mouse.tx; mouse.y = mouse.ty; } });
+    cv.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = -1e4; });
+    cv.addEventListener("click", (e) => {
+      // pick the line nearest the click right now (lines keep moving between frames)
+      const r = cv.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+      let pick = hoverLine, bd = Infinity;
+      if (!pick)
+      ys.forEach((pts, i) => { let near = pts[0]; for (const p of pts) if (Math.abs(p[0] - cx) < Math.abs(near[0] - cx)) near = p; const d = Math.abs(near[1] - cy); if (d < bd) { bd = d; pick = lines[i]; } });
+      if (!pick || !window.mktSelect) return;
+      window.mktSelect(pick.t);
+      const m = document.getElementById("mkt");
+      if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
+    });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+    if (reduce) draw(0); else requestAnimationFrame(loop);
   }
 
   function initChart(D) {
@@ -463,22 +409,6 @@
     document.querySelectorAll("[data-count]").forEach((c) => io.observe(c));
   }
 
-  // ===================================================================
-  // WORK capsule widens with scroll
-  // ===================================================================
-  const pin = document.querySelector(".h-work-pin");
-  if (pin && !reduce) {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(() => {
-        const r = pin.getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * 0.9)));
-        pin.style.setProperty("--wp", p.toFixed(3)); ticking = false;
-      });
-    };
-    addEventListener("scroll", onScroll, { passive: true }); onScroll();
-  } else if (pin) pin.style.setProperty("--wp", 1);
 
   // ===================================================================
   // floating preview over the work index
@@ -540,73 +470,96 @@
   addEventListener("hashchange", () => { if (location.hash === "#experience") open(); });
 })();
 
-// Liquid reveal: a gooey blob follows the cursor and uncovers the second photo.
-// The blob is drawn into a small mask, thresholded (that is what makes the
-// edges merge like liquid), then scaled up as an alpha mask over the photo.
+// Liquid reveal: the cursor drags a thick, wet smear across the photo that
+// uncovers the second photo. The trail is stroked into a small mask, blurred,
+// then cut at a threshold that wobbles with a moving noise field, which is
+// what gives the edges their liquid look; it dries up (thins out) behind you.
 (function () {
   document.querySelectorAll("[data-liquid]").forEach((fig) => {
     const cv = fig.querySelector(".lq-top"), ctx = cv.getContext("2d");
     const img = new Image(); img.src = cv.dataset.src;
     const m = document.createElement("canvas"), mx = m.getContext("2d", { willReadFrequently: true });
-    const SC = 0.25; let W = 0, H = 0, dpr = 1, pts = [], running = false, last = null, idleT = 0;
+    const SC = 0.3, LIFE = 1100;
+    let W = 0, H = 0, dpr = 1, trail = [], running = false, inside = false, target = null, head = null;
     const size = () => {
       dpr = Math.min(devicePixelRatio || 1, 2); W = fig.clientWidth; H = fig.querySelector(".lq-base").clientHeight || fig.clientHeight;
       cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
       m.width = Math.max(1, Math.round(W * SC)); m.height = Math.max(1, Math.round(H * SC));
     };
-    const add = (x, y, boost) => {
-      if (last) { const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy), n = Math.min(6, Math.floor(d / 14));
-        for (let i = 1; i <= n; i++) pts.push({ x: last[0] + dx * i / (n + 1), y: last[1] + dy * i / (n + 1), t: performance.now(), r: 0.9 }); }
-      pts.push({ x, y, t: performance.now(), r: boost || 1 }); last = [x, y];
-      if (!running) { running = true; requestAnimationFrame(frame); }
-    };
-    const R = () => Math.max(60, Math.min(W, H) * 0.23), LIFE = 1700;
-    let inside = false, head = null, target = null;
     const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
     function frame(now) {
-      // the head eases toward the cursor like a spring, leaving a trail of drops behind it
       if (inside && target) {
         if (!head) head = { x: target[0], y: target[1], vx: 0, vy: 0 };
-        head.vx = head.vx * 0.72 + (target[0] - head.x) * 0.09; head.vy = head.vy * 0.72 + (target[1] - head.y) * 0.09;
+        head.vx = head.vx * 0.7 + (target[0] - head.x) * 0.11; head.vy = head.vy * 0.7 + (target[1] - head.y) * 0.11;
         head.x += head.vx; head.y += head.vy;
-        const sp = Math.hypot(head.vx, head.vy);
-        pts.push({ x: head.x, y: head.y, t: now, r: 1.05 + Math.min(0.35, sp / 60) });
+        trail.push({ x: head.x, y: head.y, t: now });
       }
-      pts = pts.filter((p) => now - p.t < LIFE);
-      mx.clearRect(0, 0, m.width, m.height);
-      pts.forEach((p, i) => {
-        const age = (now - p.t) / LIFE, grow = Math.min(1, (now - p.t) / 160);
-        const r = R() * SC * p.r * grow * (1 - age * age) * (1 + 0.12 * Math.sin(now / 180 + i));
-        if (r <= 0.5) return;
-        const g = mx.createRadialGradient(p.x * SC, p.y * SC, 0, p.x * SC, p.y * SC, r);
-        g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
-        mx.fillStyle = g; mx.beginPath(); mx.arc(p.x * SC, p.y * SC, r, 0, 7); mx.fill();
-      });
-      const id = mx.getImageData(0, 0, m.width, m.height), a = id.data;
-      for (let i = 3; i < a.length; i += 4) { const v = a[i] / 255; a[i] = v < 0.32 ? 0 : v > 0.4 ? 255 : ((v - 0.32) / 0.08) * 255; }
+      trail = trail.filter((p) => now - p.t < LIFE);
+      const w = m.width, h = m.height, base = Math.min(W, H) * 0.34 * SC;
+      mx.clearRect(0, 0, w, h);
+      mx.filter = `blur(${Math.max(2, base * 0.18)}px)`; mx.lineCap = "round"; mx.lineJoin = "round"; mx.strokeStyle = mx.fillStyle = "#000";
+      for (let i = 1; i < trail.length; i++) {
+        const p = trail[i - 1], q = trail[i], age = (now - q.t) / LIFE;
+        mx.lineWidth = Math.max(0.5, base * Math.pow(1 - age, 0.8));
+        mx.beginPath(); mx.moveTo(p.x * SC, p.y * SC); mx.lineTo(q.x * SC, q.y * SC); mx.stroke();
+      }
+      if (head && inside) { mx.beginPath(); mx.arc(head.x * SC, head.y * SC, base * 0.55, 0, 7); mx.fill(); }
+      mx.filter = "none";
+      const id = mx.getImageData(0, 0, w, h), a = id.data, T = now * 0.001;
+      for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+        if (!a[i]) continue;
+        const n = Math.sin(x * 0.23 + T * 1.7) * Math.sin(y * 0.19 - T * 1.3) * 0.5 + Math.sin((x + y) * 0.09 + T) * 0.5;
+        const v = a[i] / 255 + n * 0.16;
+        a[i] = v < 0.42 ? 0 : v > 0.5 ? 255 : ((v - 0.42) / 0.08) * 255;
+      }
       mx.putImageData(id, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
       if (img.complete && img.naturalWidth) {
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
         ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
-        ctx.globalCompositeOperation = "destination-in"; ctx.imageSmoothingEnabled = true; ctx.drawImage(m, 0, 0, W, H);
+        ctx.globalCompositeOperation = "destination-in"; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(m, 0, 0, W, H);
       }
-      if (pts.length > 240) pts.splice(0, pts.length - 240);
-      if (pts.length || inside) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, W, H); }
+      if (trail.length || inside) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, W, H); }
     }
     const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     fig.addEventListener("pointerenter", (e) => { inside = true; target = rel(e); head = null; fig.classList.add("touched"); kick(); });
     fig.addEventListener("pointermove", (e) => { inside = true; target = rel(e); kick(); });
-    fig.addEventListener("pointerdown", (e) => { inside = true; target = rel(e); last = null; add(...target, 1.6); fig.classList.add("touched"); kick(); });
-    fig.addEventListener("pointerleave", () => { inside = false; head = null; last = null; });
-    fig.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") { inside = false; head = null; } });
+    fig.addEventListener("pointerdown", (e) => { inside = true; target = rel(e); fig.classList.add("touched"); kick(); });
+    fig.addEventListener("pointerleave", () => { inside = false; head = null; });
+    fig.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") { inside = false; head = null; } });
     img.onload = size; new ResizeObserver(size).observe(fig); size();
     // a short self-demo the first time the photo scrolls into view
     new IntersectionObserver(([e], o) => {
       if (!e.isIntersecting || matchMedia("(prefers-reduced-motion: reduce)").matches) return; o.disconnect();
-      let k = 0; const demo = () => { if (fig.classList.contains("touched") || k > 40) return; const t = k / 40;
-        add(W * (0.25 + 0.5 * t), H * (0.45 + 0.18 * Math.sin(t * 6.3))); k++; setTimeout(demo, 30); };
-      setTimeout(() => { last = null; demo(); }, 600);
+      setTimeout(() => {
+        if (fig.classList.contains("touched")) return;
+        let k = 0; inside = true; head = null;
+        const step = () => { if (fig.classList.contains("touched")) return; const t = k / 50;
+          target = [W * (0.15 + 0.7 * t), H * (0.55 + 0.2 * Math.sin(t * 7))]; kick();
+          if (++k <= 50) setTimeout(step, 22); else inside = false; };
+        step();
+      }, 500);
     }, { threshold: 0.6 }).observe(fig);
   });
+})();
+
+// Background that changes color as you scroll: each homepage section has a
+// data-bg color; near the end of one section the page blends into the next.
+(function () {
+  const secs = [...document.querySelectorAll("section[data-bg]")]; if (secs.length < 2) return;
+  const root = document.documentElement; root.classList.add("bgflow");
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const cols = secs.map((s) => hex(s.dataset.bg));
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const mid = innerHeight * 0.55; let i = 0;
+    for (let j = 0; j < secs.length; j++) if (secs[j].getBoundingClientRect().top <= mid) i = j;
+    const r = secs[i].getBoundingClientRect(), t = (mid - r.top) / Math.max(1, r.height);
+    const u = i < secs.length - 1 ? Math.min(1, Math.max(0, (t - 0.6) / 0.4)) : 0;
+    const e = u * u * (3 - 2 * u), a = cols[i], b = cols[Math.min(i + 1, cols.length - 1)];
+    root.style.setProperty("--page-bg", `rgb(${a.map((x, k) => Math.round(x + (b[k] - x) * e)).join(",")})`);
+  };
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update); update();
 })();

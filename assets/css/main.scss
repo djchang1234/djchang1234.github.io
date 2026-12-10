@@ -1191,13 +1191,10 @@ html.lenis, html.lenis body { height: auto; }
   .roles > li { grid-template-columns: 1fr; gap: .2rem; }
 }
 
-// ---------- Name first, logo top-left ----------
+// ---------- Logo top-left ----------
 .brand-logo { display: inline-flex !important; align-items: center; gap: .6rem; }
 .brand-logo img { width: 34px; height: 34px; display: block; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .brand-logo:hover img { transform: rotate(-8deg) scale(1.06); }
-.h-top { padding-bottom: 1.6rem !important; }
-.h-hero { border-top: 1px solid var(--rule); height: min(50vh, 460px); }
-.h-mktwrap { padding-top: 2rem !important; }
 
 // ---------- Lab ----------
 .h-lab { padding: 0 clamp(1rem, 4vw, 3rem) 3rem; }
@@ -1246,3 +1243,16 @@ html.lenis, html.lenis body { height: auto; }
 .h-index .i-desc { grid-column: 2 / 4; font-size: 1rem; color: #555; line-height: 1.4; margin-top: -.5rem; max-width: 52rem; }
 .h-index a:hover .i-desc { color: #ccc; }
 @media (max-width: 800px) { .h-index .i-desc { grid-column: 2; margin-top: 0; } }
+
+// ---------- Scroll-driven background (homepage) ----------
+html.bgflow { --page-bg: #fff; }
+html.bgflow body, html.bgflow footer, html.bgflow #navbar, html.bgflow .navbar { background-color: var(--page-bg) !important; }
+html.bgflow .tabs-bar button:not([aria-selected="true"]):not([aria-pressed="true"]),
+html.bgflow .lab-seg button:not(.on), html.bgflow .about-jump button:not(:hover),
+html.bgflow .mkt, html.bgflow .mkt-search input { background-color: transparent; }
+html.bgflow .tabs-bar button:hover:not([aria-selected="true"]):not([aria-pressed="true"]) { background-color: rgba(0,0,0,.06); }
+@media (max-width: 575px) { html.bgflow .navbar-collapse { background: var(--page-bg); } }
+.work-filter { margin: 0 clamp(1rem, 4vw, 3rem) 1.5rem; }
+.about-tabs .h-about-body { grid-template-columns: minmax(260px, 40%) 1fr; }
+.liquid { cursor: crosshair; }
+html.bgflow #navbar { opacity: 1 !important; }
