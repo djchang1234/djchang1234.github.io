@@ -41,7 +41,7 @@
     const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
     const ys = []; // computed y arrays for hit-testing
     const draw = (time) => {
-      mouse.x += (mouse.tx - mouse.x) * 0.09; mouse.y += (mouse.ty - mouse.y) * 0.09;
+      mouse.x += (mouse.tx - mouse.x) * 0.45; mouse.y += (mouse.ty - mouse.y) * 0.45;
       ctx.clearRect(0, 0, W, H);
       const n = lines.length, band = (H * 0.8) / n, amp = Math.min(band * 7, H * 0.22);
       let best = null, bestD = hoverLine ? 26 : 18;
