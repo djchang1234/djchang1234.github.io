@@ -25,7 +25,7 @@
   const DEFAULT = ["EVR", "AAPL", "JPM", "KO", "XOM", "GLD"];
   const MAX_N = 15;
   const COLORS = { pick: "#e4572e", star: "#f5b301", min: "#0f7b4a", eq: "#7c3aed" };
-  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--pop-accent").trim() || "#1d4ed8";
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--pop-accent").trim() || "#a51c30";
 
   let D = null;
   const state = { tickers: [], look: 156, model: "capm", mrp: null, short: false, cap: 1 };

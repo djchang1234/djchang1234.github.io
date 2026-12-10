@@ -1,29 +1,41 @@
 # Research page content. Edit freely; the page updates on rebuild.
-# Images are filler (picsum.photos) until you replace them with your own.
+# Chart images come from scripts/make_charts.py (assets/img/charts/).
 
 agenda:
+  - title: Which anomalies survive costs?
+    question: A two-stage test of about 240 return signals with a sealed holdout. Limited-attention ideas (footnotes, filings text) failed. Commodity basis momentum held up out of sample at 12.5% a year net of costs.
+    img: /assets/img/charts/footnote_alpha_tstats.svg
+    status: Paper trading
+    link: /projects/1_footnote_alpha/
+  - title: Owner-operators and R&D intensity
+    question: Do firms run by large owner-operators, or that spend heavily on R&D relative to their market value, earn more than their risk explains? Both pass the first stage (t = 3.76 and 2.9) and wait for confirmation.
+    img: /assets/img/charts/frontier.svg
+    status: Testing
   - title: Insurers and money market funds
-    question: How do insurance companies decide how much cash to hold in money market funds, and what does that demand do to short-term funding markets? Grew out of my research assistant work with Professor Ali Hortaçsu.
-    img: https://picsum.photos/id/1018/800/450
+    question: How do insurance companies decide how much cash to hold in money market funds, and what does that demand do to short-term funding markets? Research assistant work with Professor Ali Hortaçsu.
+    img: /assets/img/charts/card_mmf.svg
     status: Ongoing
+    link: /projects/6_mmf/
   - title: Buy Now, Pay Later
-    question: Who adopts BNPL, and what does it say about how households price short-term credit? I designed and ran a study on this at Booth's Center for Decision Making.
-    img: https://picsum.photos/id/1067/800/450
+    question: Who adopts BNPL, and what does it say about how households price short-term credit? A study I designed and ran at Booth's Center for Decision Research.
+    img: /assets/img/charts/card_bnpl.svg
     status: Study run
-  - title: Factor models and anomalies
-    question: Which documented return anomalies survive trading costs and post-publication decay?
-    img: https://picsum.photos/id/1043/800/450
-    status: Reading
+    link: /projects/5_bnpl/
 
 now:
-  - text: Evercore (EVR) long pitch, $395 price target.
+  - text: Venture capital analyst at Harvard Undergraduate Capital Partners, sourcing and diligence.
+  - text: Paper trading the commodity basis momentum strategy since November 11, 2026.
+    link: /projects/1_footnote_alpha/
+  - text: Evercore (EVR) long, $395 price target.
     link: /research/evercore/
-  - text: Building a stock-pairing tool and a Markowitz portfolio optimizer.
+  - text: A CAPM and Markowitz portfolio optimizer on five years of weekly data.
     link: /tools/
-  - text: Starting as an analyst at Harvard Undergraduate Capital Partners.
-  - text: "This term: Math 22a, Econ 1011a, and CS50."
 
 philosophy:
-  - Start with the business, then the model. At Ariel I learned to build the three statements and the DCF myself before forming a view, so the price target comes from the numbers rather than the other way around.
-  - An idea has to be one I can defend in front of an investment committee in a few sentences, with a clear reason the market is wrong and a number that will show whether I'm right.
-  - Research taught me to respect the data. Cleaning a four-million-row dataset is most of the work, and most mistakes come from skipping it.
+  - "**Anything cheap and fast is already priced.** If a signal is easy to compute from public data and quick to trade on, someone with more capital got there first."
+  - "**Turnover is the enemy.** Most paper alpha dies in trading costs. A signal has to clear costs before it counts."
+  - "**What survives is slow, unloved and uncomfortable to hold.** The returns that last are the ones most investors can't or won't sit through."
+  - "**A risk premium is not a mispricing.** Label every return stream: am I paid for bearing a risk, or for someone else's mistake?"
+  - "**Combining unrelated returns is the one free lunch.** Diversifying across streams that don't move together beats hunting for one great signal."
+  - "**Backtests overstate, and more so the more you search.** I've run about 240 tests, so I keep a sealed holdout and set a higher bar for significance."
+  - "**A mistake persists only if someone keeps paying for it.** For every edge, name who is on the other side, why arbitrage can't close it, and how it crashes."

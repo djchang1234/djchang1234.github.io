@@ -9,15 +9,16 @@ This is a personal site made from the template, not the al-folio starter repo it
 | What | File |
 | --- | --- |
 | Name, URL, footer, feature flags | `_config.yml` |
-| Homepage header (role line, sub-line, focus, email, text links) | `subtitle:` in `_pages/about.md` (`intro-line` / `intro-sub` / `intro-contact` / `intro-links` spans) |
-| Bio on the homepage | body of `_pages/about.md` |
+| Homepage (strip, hero, ticker tape, name, About, Record bento, WORK index, Recently, contact) | `_pages/about.md` (`layout: home` = `_layouts/home.liquid`, full width), interactions in `assets/js/home.js`, styles in the "Homepage" block of `assets/css/main.scss`. Bio = the `<p class="reveal">` paragraphs; Record = `.b-cell` divs (only real, sourced numbers). WORK lists every memo and project automatically. Ticker tape reads `assets/data/tape.json` (written by `scripts/fetch_prices.py`; `--tape-only` rebuilds it from prices.json). |
+| Site-wide scroll reveals and the contrast toggle | `assets/js/site.js`, loaded from the local copy `_includes/scripts.liquid` |
+| Charts (memos, projects, cards) | `scripts/make_charts.py` writes SVGs to `assets/img/charts/`; run it locally with a Python that has matplotlib, pandas and scipy, and commit the SVGs (CI does not redraw them) |
 | News items (short dated updates: "what I'm working on") | `_news/YYYY-MM-DD-slug.md`, one per update |
 | Blog posts (equity write-ups) | `_posts/YYYY-MM-DD-slug.md`; template in `_posts/_template-equity-note.md.txt` |
-| Projects | `_projects/N_slug.md` (`category`: finance or software; `importance` sets order) |
+| Projects | `_projects/N_slug.md` (`category`: research, finance or software; `importance` sets order; `img` is the card and WORK preview) |
 | Email / GitHub / LinkedIn / CV link icons | `_data/socials.yml` |
 | CV page content | `_data/cv.yml`, written from Daniel's résumé (Dec 2026). Leave off home address and phone number; it's a public site |
 | GitHub repos page | `_data/repositories.yml` |
-| Photo | `assets/img/prof_pic.jpg`, then set `image: prof_pic.jpg` in `_pages/about.md` |
+| Photo | `assets/img/prof_pic.jpg` (shown in the homepage About section) |
 | Investment memos (Research tab cards + own page at /research/<name>/) | `_memos/<name>.md`; copy `_memos/evercore.md` (front matter: ticker, rec, price, target, upside, date, summary, img) |
 | Research agenda, "working on now", philosophy | `_data/research.yml` |
 | Daily entries (thankful for / writing about) | `_daily/YYYY-MM-DD.md` (front matter: `date`, `thankful` list, `writing`, optional `img`) |
@@ -34,7 +35,7 @@ This is a personal site made from the template, not the al-folio starter repo it
 
 ## Design rules
 
-Black-and-white base with one blue accent (`--pop-accent`) plus green/red pills for long/short, color photos on cards (Daniel asked for "poppy"), Times New Roman throughout, no dark mode (`enable_darkmode: false`). Keep the al-folio layout; change look only through the override block in `assets/css/main.scss`.
+Black-and-white base with one Harvard crimson accent (`--pop-accent: #a51c30`; charts use the same `ACCENT` in `make_charts.py`) plus green/red pills for long/short, color photos on cards (Daniel asked for "poppy"), Times New Roman throughout, no dark mode (`enable_darkmode: false`; the homepage contrast button inverts the page instead). The homepage takes its structure from wodniack.dev (boxed strip, animated hero, tapes, giant type, bento, scroll-driven WORK) but never its fonts or colors. Other pages keep the al-folio layout; change their look only through `assets/css/main.scss`. Memo charts go in `<img class="memo-hero" src="/assets/img/charts/....svg">` and are never cropped.
 
 ## Build and preview
 

@@ -7,8 +7,6 @@ nav: true
 nav_order: 1
 ---
 
-<img class="page-hero" src="https://picsum.photos/id/1067/1400/480" alt="">
-
 <h2 class="section-title">Investment memos</h2>
 <div class="card-grid">
 {% assign memos = site.memos | sort: "date" | reverse %}
@@ -23,25 +21,19 @@ nav_order: 1
     </div>
   </a>
 {% endfor %}
-  <div class="card-x card-x-empty">
-    <div class="card-x-body">
-      <h3>Next memo</h3>
-      <p>Coming soon.</p>
-    </div>
-  </div>
 </div>
 
-<h2 class="section-title">Research agenda: asset pricing</h2>
+<h2 class="section-title">Research agenda</h2>
 <div class="card-grid">
 {% for a in site.data.research.agenda %}
-  <div class="card-x">
+  {% if a.link %}<a class="card-x" href="{{ a.link | relative_url }}">{% else %}<div class="card-x">{% endif %}
     <img src="{{ a.img }}" alt="" loading="lazy">
     <div class="card-x-body">
       <div class="card-x-meta"><span class="pill">{{ a.status }}</span></div>
       <h3>{{ a.title }}</h3>
       <p>{{ a.question }}</p>
     </div>
-  </div>
+  {% if a.link %}</a>{% else %}</div>{% endif %}
 {% endfor %}
 </div>
 
@@ -53,8 +45,9 @@ nav_order: 1
 </ul>
 
 <h2 class="section-title">How I think about markets</h2>
+<p class="muted-note">Seven rules I wrote down after running about 240 backtests. Most of my ideas failed them.</p>
 <div class="philosophy">
 {% for p in site.data.research.philosophy %}
-  <p>{{ p }}</p>
+  {{ p | markdownify }}
 {% endfor %}
 </div>

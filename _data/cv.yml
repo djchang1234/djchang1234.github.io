@@ -1,10 +1,10 @@
 cv:
   name: Daniel Chang
-  label: Undergraduate, Harvard University
+  label: A.B. candidate in Applied Mathematics and Economics, Harvard University
   email: djchang@college.harvard.edu
   location: Cambridge, MA
   image: ""
-  summary: Applied Mathematics and Economics at Harvard. Equity research and asset pricing.
+  summary: Harvard first-year in Applied Mathematics and Economics, working on public equities, venture diligence, and empirical asset pricing.
 
   social_networks:
     - network: GitHub
@@ -19,78 +19,98 @@ cv:
         start_date: 2026-09
         end_date: 2030-05
         highlights:
-          - "Coursework: Math 22a, Econ 1011a, The Economist's World View, Computer Science 50"
+          - "Coursework: Math 22a (Linear Algebra and Multivariable Calculus), Econ 1011a (Microeconomic Theory), CS 50, The Economist's World View"
       - institution: University of Chicago
         location: Chicago, IL
-        area: Dual enrollment, Mathematics and Booth School of Business
+        area: Dual enrollment, Department of Mathematics and Booth School of Business
         studyType: Non-degree
         start_date: 2024-09
         end_date: 2026-06
         highlights:
           - "GPA: 3.92"
-          - "Coursework: Introductory Finance (BUSN 35001), New Venture Strategy (BUSN 34102), Business Statistics (BUSN 41000), Mathematical Methods for the Physical Sciences I and II (Math 18300, 18400)"
+          - "Coursework: Booth MBA Introductory Finance, Business Statistics, New Venture Strategy; Mathematical Methods for the Physical Sciences I and II"
       - institution: University of Chicago Laboratory Schools
         location: Chicago, IL
-        area: High school
+        area: High school diploma
         studyType: Diploma
         start_date: 2023-09
         end_date: 2026-06
         highlights:
-          - "GPA: 4.0. National Merit Scholar"
-          - "All-School President, Model UN Secretary General, Maroon Key Society Co-Chair, Yearbook Editor-in-Chief, Golf Team Captain"
-          - "National Finalist, Harvard Crimson Global Case Competition"
+          - "GPA: 4.0 (unweighted)"
+          - "National Merit Scholar; Top 10 nationally, Harvard Crimson Global Case Competition; 2x National Spanish Exam Gold Medalist"
 
     Experience:
       - company: Harvard Undergraduate Capital Partners
-        position: Incoming Analyst
+        position: Venture Capital Analyst, Sourcing & Diligence
         location: Cambridge, MA
-        date: Incoming
+        start_date: 2026-09
         end_date: present
+        highlights:
+          - Sourced 75+ early-stage startups for a partner VC firm by screening teams and mapping deal flow across Chicago and the Northeast
+          - Conducted due diligence on 3 startups considered for investment, evaluating market size, competition, unit economics, and founders
+      - company: Dataspace (pre-seed AI startup)
+        position: AI Intern
+        location: Cambridge, MA
+        start_date: 2026-09
+        end_date: 2026-11
+        highlights:
+          - Worked directly with the founder to test which real-world events predict B2B purchases by PE funds and operating companies
+          - Sized a commercial real estate signal at roughly 100 sales a month and designed a 69-contact outreach experiment in Apollo and Instantly
       - company: Ariel Investments
-        position: May Project Intern
+        position: Investment Research Intern (May Project)
         location: Chicago, IL
         date: 2026-05
         highlights:
-          - Built three-statement models and DCFs on FactSet to value investment candidates
-          - Pitched two stocks to the investment committee and senior portfolio managers; the firm bought both for its portfolio ($10B AUM)
-          - Analyzed financials, industry trends, and competitive positioning in investment banking and advisory to support a buy-side thesis
-      - company: Booth School of Business, Roman Family Center for Decision Making
+          - Won adoption of 2 of 2 stock recommendations into the portfolio of a $10B AUM value manager, pitching theses to the investment committee and senior portfolio managers
+          - Underwrote each pitch with three-statement financial models and DCF valuations built in Excel
+          - Conducted equity research on FactSet (Core Training certified), analyzing company financials and peer data
+          - Built a buy-side view of the investment banking and advisory sector across financials, industry trends, and competitive positioning
+      - company: UChicago Booth School of Business, Roman Family Center for Decision Research
         position: Research Assistant
         location: Chicago, IL
         start_date: 2025-08
         end_date: 2026-09
         highlights:
-          - Recruited and onboarded 2,000+ participants for behavioral economics studies
-          - Designed and ran an independent research project on Buy Now, Pay Later adoption; invited to continue the research at the Center
-          - Led development of an interactive research exhibit for a museum installation
+          - Earned an invitation to continue research at the Center by independently designing and running a Buy Now, Pay Later study
+          - Supplied behavioral economics studies with 2,000+ participants by managing recruitment outreach, onboarding, and logistics
+          - Led development of an interactive museum exhibit translating the Center's research for a public audience
       - company: University of Chicago, Department of Economics
         position: Research Assistant to Professor Ali Hortaçsu
         location: Chicago, IL
         start_date: 2024-08
         end_date: 2026-06
         highlights:
-          - Cleaned and organized a 4M+ line dataset in Stata for research on insurers' money market fund holdings
-          - Used the OpenAI API to speed up data cleaning for a conference-presented paper
-          - Ran exploratory analysis of trends in insurers' MMF allocations
+          - Supported a conference-presented paper on insurers' money market fund holdings by cleaning a 4M+ row Stata dataset
+          - Sped up the team's data cleaning by adapting existing Stata code and integrating the OpenAI API into the pipeline
+          - Identified trends in insurers' MMF allocations through exploratory data analysis ahead of formal modeling
       - company: Center for the Economics of Human Development
-        position: Summer Intern (Prof. James Heckman)
+        position: Summer Research Assistant to Nobel Laureate Professor James Heckman
         location: Chicago, IL
         start_date: 2024-06
         end_date: 2024-08
         highlights:
-          - Supported research operations, academic publications, and public-facing research initiatives
-          - Formatted papers for submission in LaTeX; screened abstracts for literature reviews
+          - Screened academic abstracts to help researchers synthesize literature, and prepared papers for publication in LaTeX (self-taught)
+          - Interviewed Center researchers and helped produce media explaining the Center's research on LinkedIn and YouTube
+
+    Competitions and Programs:
+      - bullet: "**Point72 stock pitch competition** (Fall 2026). Four-person team pitching a 12-month long on FTAI Aviation; I owned the recommendation and the financial model."
+      - bullet: "**Celadon Capital Asian Leadership Initiative** (Fall 2026). Six-week investing curriculum covering accounting, investment philosophy, and DCF valuation, ending in a solo stock pitch."
+      - bullet: "**Harvard Crimson Global Case Competition**. Top 10 nationally."
 
     Leadership:
-      - bullet: "**All-School President**, UChicago Laboratory Schools Student Council (2025–2026). Founded a 29-member sustainability council whose recycling initiative installed 40 bins campus-wide; drafted and passed 9 bills on sustainability and student life; organized the three largest dances in school history."
+      - bullet: "**All-School President**, UChicago Laboratory Schools Student Council (2025–2026). Passed 9 bills on sustainability and student quality of life; founded and led a 29-member sustainability council that installed 40 recycling bins campus-wide."
+      - bullet: "**Secretary-General**, Model United Nations (2022–2026). Led a top-3 nationally ranked team; won 21 first-place national awards, including Best Delegate at NAIMUN, Harvard MUN, and Northwestern; helped host a 600+ delegate conference that generated $4,000+ in profit."
+      - bullet: "**Yearbook Editor-in-Chief; Maroon Key Society Co-Chair** (2022–2026). Led a 15-student yearbook staff to 4 national awards, including NSPA Best in Show; led a 40-student cohort running alumni events and mentorship."
 
     Athletics:
-      - bullet: "**Competitive golfer and independent coach.** Two-time state qualifier, ranked as high as 3rd in Illinois, recruited by collegiate programs. Coached younger competitive golfers, including the #1 ranked player in Illinois."
+      - bullet: "**Competitive golf, team captain and independent coach** (2022–2026). Ranked as high as #3 in Illinois; 2x state qualifier; 2x ISL Player of the Year; Division I and Division III recruit; coached the state's #1 player."
 
     Skills:
       - name: Technical
-        keywords: [Excel financial modeling, FactSet (Core Training), Stata, R, LaTeX]
+        keywords: [Excel (three-statement modeling, DCF), FactSet (Core Training), Python, Stata, R, OpenAI API, LaTeX, Apollo, Instantly]
+      - name: Certifications
+        keywords: [CITI IRB Human Subjects Protection, CITI Conflicts of Interest, American Red Cross CPR]
       - name: Languages
-        keywords: [Korean (bilingual), Spanish (professional working)]
+        keywords: [Korean (bilingual), Spanish (professional working proficiency)]
       - name: Interests
-        keywords: [Golf, pickleball, fantasy football]
+        keywords: [Golf, poker, pickleball, fantasy football, mechanical watches]

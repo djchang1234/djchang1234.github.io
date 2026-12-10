@@ -35,6 +35,8 @@ EXTRAS = {
     "PJT": ("PJT Partners", "Financials"),
     "HLI": ("Houlihan Lokey", "Financials"),
     "MC": ("Moelis & Company", "Financials"),
+    "FTAI": ("FTAI Aviation", "Industrials"),
+    "PWP": ("Perella Weinberg Partners", "Financials"),
     "SPY": ("S&P 500 ETF", "ETF"),
     "QQQ": ("Nasdaq-100 ETF", "ETF"),
     "IWM": ("Russell 2000 ETF", "ETF"),
@@ -71,7 +73,30 @@ def previous_universe() -> dict[str, tuple[str, str]]:
     return {t: (m[0], m[1]) for t, m in old["meta"].items() if m[1] != "ETF"}
 
 
+TAPE = ["SPY", "QQQ", "EVR", "FTAI", "PJT", "LAZ", "HLI", "PWP", "MC", "GS", "MS", "JPM",
+        "BX", "KKR", "APO", "ARES", "NVDA", "AAPL", "MSFT", "GLD", "TLT", "HYG"]
+TAPE_OUT = OUT.parent / "tape.json"
+
+
+def write_tape(data: dict) -> None:
+    """Small file for the homepage ticker strip: last week's and trailing-year return."""
+    rows = []
+    for t in TAPE:
+        r = data["r"].get(t)
+        if not r or r[-1] is None:
+            continue
+        yr = 1.0
+        for v in r[-52:]:
+            yr *= 1 + (v or 0) / 10000
+        rows.append({"t": t, "w": round(r[-1] / 100, 2), "y": round((yr - 1) * 100, 1)})
+    TAPE_OUT.write_text(json.dumps({"asof": data["asof"], "rows": rows}, separators=(",", ":")))
+    print(f"Wrote {TAPE_OUT} : {len(rows)} tickers")
+
+
 def main() -> int:
+    if "--tape-only" in sys.argv:
+        write_tape(json.loads(OUT.read_text()))
+        return 0
     try:
         universe = sp500()
     except Exception as e:  # noqa: BLE001
@@ -125,6 +150,7 @@ def main() -> int:
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, separators=(",", ":")))
+    write_tape(data)
     print(f"Wrote {OUT} : {len(out_r)} tickers, {len(rets)} weeks through {data['asof']}"
           f" ({OUT.stat().st_size / 1e6:.2f} MB); dropped {len(dropped)}: {' '.join(dropped[:20])}")
     return 0

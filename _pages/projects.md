@@ -5,7 +5,7 @@ permalink: /projects/
 description: Things I've built.
 nav: true
 nav_order: 5
-display_categories: [finance, software]
+display_categories: [research, finance, software]
 horizontal: false
 ---
 
