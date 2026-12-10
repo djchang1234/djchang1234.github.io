@@ -1116,3 +1116,51 @@ html.lenis, html.lenis body { height: auto; }
   img.memo-hero[src$=".svg"] { border: 0; break-inside: avoid; }
   h2 { break-after: avoid; }
 }
+
+// ---------- Tabbed sections (Experience) and Work filter ----------
+.tabs { border: 1px solid #111; }
+.tabs-bar { display: flex; flex-wrap: wrap; border-bottom: 1px solid #111; }
+.tabs-bar button { appearance: none; background: #fff; color: #111; border: 0; border-right: 1px solid #111; padding: .65rem 1.1rem; font: inherit; font-size: 1rem; cursor: pointer; transition: background .2s, color .2s; }
+.tabs-bar button sup { font-size: .65em; color: #888; margin-left: .15rem; }
+.tabs-bar button:hover { background: #f3f3f3; }
+.tabs-bar button[aria-selected="true"], .tabs-bar button[aria-pressed="true"] { background: #111; color: #fff; }
+.tabs-bar button[aria-selected="true"] sup, .tabs-bar button[aria-pressed="true"] sup { color: #e0a3ad; }
+.tabs-bar button:focus-visible { outline: 2px solid var(--pop-accent); outline-offset: -4px; }
+.tabs-more { margin-left: auto; align-self: center; padding: 0 1rem; font-style: italic; }
+.tabs-panels { position: relative; padding: 1.4rem 1.2rem; min-height: 16rem; }
+.tab-panel { animation: tabIn .35s ease both; }
+.tab-panel[hidden] { display: none; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.tab-rows { list-style: none; padding: 0; margin: 0; }
+.tab-rows li { display: grid; grid-template-columns: 7rem 1fr 1.4fr auto; gap: 1rem; align-items: baseline; padding: .8rem 0; border-top: 1px solid #ddd; }
+.tab-rows li:first-child { border-top: 0; }
+.tab-rows .tr-when { color: #888; font-variant-numeric: tabular-nums; }
+.tab-rows em { color: var(--pop-accent); font-style: normal; white-space: nowrap; }
+.tab-list { margin: 0; padding-left: 1.4rem; columns: 2 22rem; column-gap: 2.5rem; }
+.tab-list li { break-inside: avoid; margin-bottom: .9rem; line-height: 1.45; }
+.tab-list li::marker { color: var(--pop-accent); }
+.tab-skills { display: grid; gap: 1rem; }
+.tab-skills > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; align-items: baseline; }
+.tab-skills span { color: #888; }
+.tab-skills p { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.tab-skills i { font-style: normal; border: 1px solid #111; padding: .15rem .55rem; font-size: .92rem; }
+.work-filter { border: 1px solid #111; margin: 0 0 1.5rem; }
+.work-filter button:last-child { border-right: 0; }
+.h-index li { transition: opacity .25s; }
+.h-index li.is-hidden { display: none; }
+.i-pdf { font-weight: normal; font-size: .7rem; border: 1px solid var(--pop-accent); color: var(--pop-accent); padding: 0 .3rem; margin-left: .3rem; vertical-align: middle; letter-spacing: .05em; }
+@media (max-width: 700px) {
+  .tabs-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs-bar button { flex: 0 0 auto; padding: .6rem .85rem; }
+  .tabs-more { display: none; }
+  .tabs-panels { padding: 1rem .8rem; }
+  .tab-rows li { grid-template-columns: 1fr; gap: .2rem; }
+  .tab-skills > div { grid-template-columns: 1fr; gap: .3rem; }
+}
+@media (max-width: 700px) {
+  .h-introrow { display: block; }
+  .h-hero2 .h-role { max-width: 100%; overflow-wrap: anywhere; }
+  .h-actions { margin-top: .9rem; flex-wrap: wrap; width: 100%; }
+  .h-actions a:not(.h-icon) { padding: .45rem .7rem; flex: 1 1 auto; text-align: center; }
+  .h-actions .h-icon { flex: 1 1 2.4rem; }
+}

@@ -8,7 +8,7 @@ subtitle: >
   <span class="intro-line">Equity research and asset pricing</span>
   <span class="intro-sub">Venture capital analyst, Harvard Undergraduate Capital Partners · Former intern, Ariel Investments</span>
   <span class="intro-contact">Email: <a href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a></span>
-  <span class="intro-links"><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="https://github.com/djchang1234">GitHub</a><a href="/cv/">CV</a></span>
+  <span class="intro-links"><a href="/research/">Research</a><a href="/projects/">Projects</a><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a><a href="https://github.com/djchang1234">GitHub</a><a href="/cv/">CV</a></span>
 
 profile:
   align: right
@@ -29,7 +29,7 @@ latest_posts:
   limit: 5
 ---
 
-<section class="h-hero" id="top"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: every line is a stock's last five years. Crimson lines are ones I've pitched. Hover to name one; click to chart it.</span></section>
+<section class="h-hero" id="top"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: fifty-four stocks, one line each, weekly since Dec 2021, best five-year return at the top. Crimson: ones I've pitched. Hover to read any week; click to chart it.</span></section>
 
 <section class="h-hero2">
   <div class="h-intro">
@@ -39,6 +39,7 @@ latest_posts:
       <p class="h-role">Applied Mathematics &amp; Economics at Harvard <em>·</em> VC analyst at HUCP <em>·</em> formerly Ariel Investments</p>
       <nav class="h-actions" aria-label="Quick links">
         <a href="/#experience">Experience</a><a href="/research/">Research</a><a href="/cv/">CV</a>
+        <a class="h-icon" href="https://www.linkedin.com/in/daniel-chang-05838129a/" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
         <a class="h-icon" href="https://github.com/djchang1234" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
         <a class="h-icon" href="mailto:djchang@college.harvard.edu" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
         <button class="h-icon" id="contrastToggle" type="button" aria-label="Switch contrast" title="Switch contrast"><i class="fa-solid fa-circle-half-stroke"></i></button>
@@ -86,22 +87,51 @@ latest_posts:
 <section class="h-exp" id="experience">
   <div class="h-label">Experience</div>
   {% assign S = site.data.cv.cv.sections %}
-  {% assign t0 = 2024 | times: 12 | plus: 5 %}{% assign t1 = 2027 | times: 12 | plus: 0 %}{% assign span = t1 | minus: t0 %}
-  {% assign nowm = site.time | date: "%Y" | times: 12 | plus: 0 %}{% assign nowmm = site.time | date: "%m" | plus: 0 | minus: 1 %}{% assign nowm = nowm | plus: nowmm %}
+  <div class="tabs" data-tabs>
+    <div class="tabs-bar" role="tablist" aria-label="Background">
+      <button role="tab" aria-selected="true" aria-controls="tp-work" id="tb-work">Roles <sup>{{ S.Experience | size }}</sup></button>
+      <button role="tab" aria-selected="false" aria-controls="tp-edu" id="tb-edu" tabindex="-1">Education <sup>{{ S.Education | size }}</sup></button>
+      <button role="tab" aria-selected="false" aria-controls="tp-comp" id="tb-comp" tabindex="-1">Competitions <sup>{{ S["Competitions and Programs"] | size }}</sup></button>
+      <button role="tab" aria-selected="false" aria-controls="tp-lead" id="tb-lead" tabindex="-1">Leadership <sup>{{ S.Leadership | size | plus: S.Athletics.size }}</sup></button>
+      <button role="tab" aria-selected="false" aria-controls="tp-skills" id="tb-skills" tabindex="-1">Skills</button>
+      <a class="tabs-more" href="/cv/">Full CV →</a>
+    </div>
+    <div class="tabs-panels">
+      <div class="tab-panel on" role="tabpanel" id="tp-work" aria-labelledby="tb-work">
+        {% assign t0 = 2024 | times: 12 | plus: 5 %}{% assign t1 = 2027 | times: 12 | plus: 0 %}{% assign span = t1 | minus: t0 %}
+        {% assign nowm = site.time | date: "%Y" | times: 12 | plus: 0 %}{% assign nowmm = site.time | date: "%m" | plus: 0 | minus: 1 %}{% assign nowm = nowm | plus: nowmm %}
   <div class="tl">
-    <div class="tl-axis">{% for y in (2025..2026) %}{% assign m = y | times: 12 | minus: t0 %}<span style="left: {{ m | times: 100.0 | divided_by: span }}%">{{ y }}</span>{% endfor %}</div>
-    {% for e in S.Experience %}
-      {% if e.date %}{% assign sd = e.date %}{% assign ed = e.date %}{% else %}{% assign sd = e.start_date %}{% assign ed = e.end_date %}{% endif %}
-      {% assign sm = sd | slice: 0, 4 | times: 12 | plus: 0 %}{% assign smo = sd | slice: 5, 2 | plus: 0 | minus: 1 %}{% assign sm = sm | plus: smo %}
-      {% if ed == "present" %}{% assign em = nowm %}{% else %}{% assign em = ed | slice: 0, 4 | times: 12 | plus: 0 %}{% assign emo = ed | slice: 5, 2 | plus: 0 %}{% assign em = em | plus: emo %}{% endif %}
-      {% assign left = sm | minus: t0 | times: 100.0 | divided_by: span %}{% assign width = em | minus: sm | times: 100.0 | divided_by: span %}
-      <div class="tl-row reveal">
-        <div class="tl-name"><strong>{{ e.company | split: " (" | first | split: "," | first }}</strong><span>{{ e.position | split: "," | first | split: " (" | first }}</span></div>
-        <div class="tl-track"><i class="tl-bar{% if ed == 'present' %} now{% endif %}" style="left: {{ left }}%; width: max(10px, {{ width }}%)" title="{{ e.highlights | first }}"></i></div>
+        <div class="tl-axis">{% for y in (2025..2026) %}{% assign m = y | times: 12 | minus: t0 %}<span style="left: {{ m | times: 100.0 | divided_by: span }}%">{{ y }}</span>{% endfor %}</div>
+        {% for e in S.Experience %}
+          {% if e.date %}{% assign sd = e.date %}{% assign ed = e.date %}{% else %}{% assign sd = e.start_date %}{% assign ed = e.end_date %}{% endif %}
+          {% assign sm = sd | slice: 0, 4 | times: 12 | plus: 0 %}{% assign smo = sd | slice: 5, 2 | plus: 0 | minus: 1 %}{% assign sm = sm | plus: smo %}
+          {% if ed == "present" %}{% assign em = nowm %}{% else %}{% assign em = ed | slice: 0, 4 | times: 12 | plus: 0 %}{% assign emo = ed | slice: 5, 2 | plus: 0 %}{% assign em = em | plus: emo %}{% endif %}
+          {% assign left = sm | minus: t0 | times: 100.0 | divided_by: span %}{% assign width = em | minus: sm | times: 100.0 | divided_by: span %}
+          <div class="tl-row reveal">
+            <div class="tl-name"><strong>{{ e.company | split: " (" | first | split: "," | first }}</strong><span>{{ e.position | split: "," | first | split: " (" | first }}</span></div>
+            <div class="tl-track"><i class="tl-bar{% if ed == 'present' %} now{% endif %}" style="left: {{ left }}%; width: max(10px, {{ width }}%)" title="{{ e.highlights | first }}"></i></div>
+          </div>
+        {% endfor %}
       </div>
-    {% endfor %}
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tp-edu" aria-labelledby="tb-edu" hidden>
+        <ol class="tab-rows">
+        {% for e in S.Education %}
+          <li><span class="tr-when">{{ e.start_date | slice: 0, 4 }}–{{ e.end_date | slice: 0, 4 }}</span><strong>{{ e.institution }}</strong><span>{{ e.area }}</span><em>{% for h in e.highlights %}{% if h contains "GPA" %}{{ h }}{% endif %}{% endfor %}</em></li>
+        {% endfor %}
+        </ol>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tp-comp" aria-labelledby="tb-comp" hidden>
+        <ol class="tab-list">{% for c in S["Competitions and Programs"] %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tp-lead" aria-labelledby="tb-lead" hidden>
+        <ol class="tab-list">{% for c in S.Leadership %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}{% for c in S.Athletics %}<li>{{ c.bullet | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tp-skills" aria-labelledby="tb-skills" hidden>
+        <div class="tab-skills">{% for g in S.Skills %}<div><span>{{ g.name }}</span><p>{% for k in g.keywords %}<i>{{ k }}</i>{% endfor %}</p></div>{% endfor %}</div>
+      </div>
+    </div>
   </div>
-  <p class="xp-cv"><a href="/cv/">Full experience, education and skills →</a></p>
 </section>
 
 <section class="h-record">
@@ -126,13 +156,17 @@ latest_posts:
   <div class="h-work-pin">
     <div class="h-work-capsule"><span>W</span><span>O</span><span>R</span><span>K</span></div>
   </div>
+  <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
+    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
+  </div>
   <ol class="h-index">
   {% assign memos = site.memos | sort: "date" | reverse %}
   {% for m in memos %}
-    <li><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
+    {% assign hasdoc = false %}{% if m.content contains 'class="doc"' or m.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="memo{% if hasdoc %} pdf{% endif %}"><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
       <span class="i-num">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
       <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
-      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo</span>
+      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
       <span class="i-year">{{ m.date | date: "%Y" }}</span>
       <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
     </a></li>
@@ -141,10 +175,11 @@ latest_posts:
   {% assign projects = site.projects | sort: "importance" %}
   {% for p in projects %}
     {% assign n = forloop.index | plus: nm %}
-    <li><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
+    {% assign hasdoc = false %}{% if p.content contains 'class="doc"' or p.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
       <span class="i-num">{{ n | prepend: '0' | slice: -2, 2 }}</span>
       <span class="i-title">{{ p.title | split: ':' | first }}</span>
-      <span class="i-kind">{{ p.category }}</span>
+      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
       <span class="i-year">{{ p.year }}</span>
       {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
     </a></li>
@@ -166,5 +201,6 @@ latest_posts:
 <section class="h-contact" id="contact">
   <p class="reveal">Get in touch about research, investing, or a stock you think I'm wrong about.</p>
   <a class="h-mail" href="mailto:djchang@college.harvard.edu">djchang@college.harvard.edu</a>
+  <p class="h-elsewhere"><a href="https://www.linkedin.com/in/daniel-chang-05838129a/">LinkedIn</a> · <a href="https://github.com/djchang1234">GitHub</a> · <a href="/cv/">CV</a></p>
   <div class="h-foot-name" aria-hidden="true">Daniel Chang</div>
 </section>

@@ -17,84 +17,131 @@
   heroData.then(initField).catch(() => {});
 
   // ===================================================================
-  // Hero field: every line is a real stock's 5-year path (weekly, log scale),
-  // stacked like a ridgeline. Lines bend away from the cursor; hover names the
-  // stock, click opens it in the chart below. Crimson = stocks I've pitched.
+  // Hero field: every line is one real stock's 5-year path (weekly, log
+  // scale), stacked like a ridgeline and labeled with its ticker at the right.
+  // The lines plot themselves in on load; hover shows a crosshair with the
+  // date and that stock's return to that week; click charts it below.
+  // Crimson = stocks I've pitched. No smoothing or decoration: data only.
   // ===================================================================
   function initField(D) {
     const cv = document.getElementById("heroField"); if (!cv) return;
     const ctx = cv.getContext("2d"), label = document.getElementById("heroLabel");
     const pitched = new Set((window.PITCHES || []).map((p) => p.t));
-    const N = D.dates.length;
-    // build each stock's log-level path, then scale to its own range
+    const N = D.dates.length, dates = D.dates.map((s) => new Date(s + "T00:00:00"));
+    const fmt = (d) => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
     const lines = Object.entries(D.series).map(([t, s]) => {
-      const first = s.r.findIndex((v) => v !== null);
+      const first = Math.max(0, s.r.findIndex((v) => v !== null));
       let lv = 0; const path = s.r.map((v, k) => (k <= first ? 0 : (lv += Math.log(1 + (v || 0) / 1e4))));
-      const live = path.slice(Math.max(0, first)), lo = Math.min(...live), hi = Math.max(...live);
-      return { t, name: s.name, path, lo, hi, first, tot: Math.exp(path[N - 1] - path[Math.max(0, first)]) - 1, hot: pitched.has(t) };
+      const live = path.slice(first), lo = Math.min(...live), hi = Math.max(...live);
+      return { t, name: s.name, path, lo, hi, first, hot: pitched.has(t) };
     });
-    // shuffle deterministically so neighbours differ
-    let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = lines.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lines[i], lines[j]] = [lines[j], lines[i]]; }
-    let W = 0, H = 0, dpr = 1, mouse = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4 }, hoverLine = null, visible = true;
-    const STEP = 2; // sample every 2nd week
-    const resize = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    const ys = []; // computed y arrays for hit-testing
-    const draw = (time) => {
-      mouse.x += (mouse.tx - mouse.x) * 0.09; mouse.y += (mouse.ty - mouse.y) * 0.09;
-      ctx.clearRect(0, 0, W, H);
-      const n = lines.length, band = (H * 0.8) / n, amp = Math.min(band * 7, H * 0.22);
-      let best = null, bestD = 14;
+    // order by 5-year return so the ridgeline reads best (top) to worst (bottom)
+    lines.sort((a, b) => (b.path[N - 1] - b.path[b.first]) - (a.path[N - 1] - a.path[a.first]));
+    const yearIdx = []; dates.forEach((d, k) => { if (k && d.getFullYear() !== dates[k - 1].getFullYear()) yearIdx.push(k); });
+
+    let W = 0, H = 0, dpr = 1, gutter = 0, top = 0, band = 0, amp = 0;
+    let hoverK = null, hoverY = null, hoverLine = null, prog = reduce ? 1 : 0, t0 = null, dirty = true;
+    const geo = [];
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      gutter = W < 640 ? 8 : 58; top = 26;
+      band = (H - top - 40) / lines.length; amp = Math.min(band * 6, H * 0.2);
       lines.forEach((L, i) => {
-        const base = H * 0.06 + band * (i + 0.5) + amp * 0.55;
-        const pts = [];
-        for (let k = Math.max(0, L.first); k < N; k += STEP) {
-          const x = (k / (N - 1)) * W;
-          const norm = (L.path[k] - L.lo) / Math.max(1e-6, L.hi - L.lo);
-          let y = base - norm * amp + Math.sin(k * 0.05 + time * 0.0005 + i * 0.4) * band * 0.18;
-          const dx = x - mouse.x, dy = y - mouse.y, d2 = dx * dx + dy * dy, R = 120;
-          if (d2 < R * R * 5) y += (dy >= 0 ? 1 : -1) * Math.exp(-d2 / (2 * R * R)) * 42;
-          pts.push([x, y]);
-          if (Math.abs(x - mouse.tx) < (W / N) * STEP && Math.abs(y - mouse.ty) < bestD) { bestD = Math.abs(y - mouse.ty); best = L; }
-        }
-        ys[i] = pts;
+        const base = top + amp + band * i;
+        geo[i] = L.path.map((v, k) => k < L.first ? null : base - ((v - L.lo) / Math.max(1e-6, L.hi - L.lo)) * amp);
+      });
+      dirty = true;
+    };
+    const X = (k) => (k / (N - 1)) * (W - gutter);
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      const kMax = Math.round(prog * (N - 1));
+      // year grid
+      ctx.font = "11px 'Times New Roman', serif"; ctx.textBaseline = "top"; ctx.fillStyle = "#888"; ctx.strokeStyle = "#000"; ctx.globalAlpha = 0.08; ctx.lineWidth = 1;
+      yearIdx.forEach((k) => { ctx.beginPath(); ctx.moveTo(X(k) + 0.5, top - 6); ctx.lineTo(X(k) + 0.5, H - 30); ctx.stroke(); });
+      ctx.globalAlpha = 1; yearIdx.forEach((k) => ctx.fillText(dates[k].getFullYear(), X(k) + 4, 8));
+      // lines
+      const ends = [];
+      lines.forEach((L, i) => {
+        const g = geo[i]; if (!g || L.first > kMax) return;
         const on = hoverLine === L;
-        ctx.beginPath(); pts.forEach(([x, y], j) => (j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-        ctx.strokeStyle = on ? "#111" : (L.hot ? ACCENT() : "#111");
-        ctx.globalAlpha = on ? 1 : (L.hot ? 0.95 : (hoverLine ? 0.25 : 0.6));
-        ctx.lineWidth = on ? 2.6 : (L.hot ? 2 : 0.8);
+        ctx.beginPath();
+        for (let k = L.first; k <= kMax; k++) k === L.first ? ctx.moveTo(X(k), g[k]) : ctx.lineTo(X(k), g[k]);
+        ctx.strokeStyle = L.hot && !on ? ACCENT() : "#111";
+        ctx.globalAlpha = on ? 1 : L.hot ? 0.95 : hoverLine ? 0.18 : 0.55;
+        ctx.lineWidth = on ? 2.4 : L.hot ? 1.8 : 0.75;
         ctx.stroke();
+        ends.push({ L, y: g[kMax], on });
       });
       ctx.globalAlpha = 1;
-      if (best !== hoverLine) {
+      // ticker labels in the right gutter, nudged apart so they never overlap
+      if (gutter > 20) {
+        ctx.font = "9px 'Times New Roman', serif"; ctx.textBaseline = "middle";
+        ends.sort((a, b) => a.y - b.y);
+        let last = -1e9;
+        ends.forEach((e) => {
+          const must = e.on || e.L.hot, y = Math.max(e.y, last + 9.5);
+          if (y - e.y > 14 && !must) return;
+          last = y;
+          ctx.fillStyle = e.on ? "#111" : e.L.hot ? ACCENT() : "#777";
+          ctx.font = (e.on || e.L.hot ? "bold " : "") + "9px 'Times New Roman', serif";
+          ctx.fillText(e.L.t, X(kMax) + 6, y);
+        });
+      }
+      // playhead during the draw-in, crosshair on hover
+      const k = hoverK !== null ? hoverK : (prog < 1 ? kMax : null);
+      if (k !== null) {
+        ctx.strokeStyle = "#111"; ctx.globalAlpha = 0.5; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(X(k) + 0.5, top - 6); ctx.lineTo(X(k) + 0.5, H - 30); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+        const txt = fmt(dates[k]); ctx.font = "bold 11px 'Times New Roman', serif"; ctx.textBaseline = "top";
+        const tw = ctx.measureText(txt).width, tx = Math.min(Math.max(2, X(k) - tw / 2 - 4), W - gutter - tw - 8);
+        ctx.fillStyle = "#111"; ctx.fillRect(tx, 6, tw + 8, 16); ctx.fillStyle = "#fff"; ctx.fillText(txt, tx + 4, 8);
+        if (hoverLine) { const i = lines.indexOf(hoverLine), y = geo[i][k]; if (y != null) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(X(k), y, 3.5, 0, 7); ctx.fill(); } }
+      }
+    };
+
+    const pick = (mx, my) => {
+      const k = Math.max(0, Math.min(N - 1, Math.round((mx / (W - gutter)) * (N - 1))));
+      let best = null, bd = 12;
+      lines.forEach((L, i) => { const y = geo[i][k]; if (y != null && Math.abs(y - my) < bd) { bd = Math.abs(y - my); best = L; } });
+      return { k, best };
+    };
+    const setHover = (mx, my) => {
+      if (mx > W - gutter) mx = W - gutter;
+      const { k, best } = pick(mx, my);
+      hoverK = k; hoverY = my; dirty = true;
+      if (best !== hoverLine || best) {
         hoverLine = best;
         if (best) {
-          const pct = (best.tot >= 0 ? "+" : "−") + Math.abs(best.tot * 100).toFixed(0) + "%";
-          label.innerHTML = `<b>${best.t}</b> ${best.name} <span class="${best.tot >= 0 ? "up" : "dn"}">${pct}</span> <em>5y · click to chart</em>`;
+          const r = Math.exp(best.path[k] - best.path[best.first]) - 1, since = fmt(dates[best.first]);
+          const pct = (r >= 0 ? "+" : "−") + Math.abs(r * 100).toFixed(0) + "%";
+          label.innerHTML = `<b>${best.t}</b> ${best.name} <span class="${r >= 0 ? "up" : "dn"}">${pct}</span> <em>${since} → ${fmt(dates[k])} · click to chart</em>`;
           label.classList.add("on");
+          label.style.transform = `translate(${Math.min(mx + 16, W - label.offsetWidth - 8)}px, ${Math.max(28, my - 38)}px)`;
         } else label.classList.remove("on");
         cv.style.cursor = best ? "pointer" : "crosshair";
       }
-      if (label.classList.contains("on")) label.style.transform = `translate(${Math.min(mouse.tx + 16, W - label.offsetWidth - 8)}px, ${Math.max(8, mouse.ty - 36)}px)`;
     };
-    const loop = (t) => { if (visible) draw(t); requestAnimationFrame(loop); };
-    resize(); new ResizeObserver(resize).observe(cv);
-    const pos = (e) => { const r = cv.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; };
-    cv.addEventListener("pointermove", pos);
-    cv.addEventListener("pointerdown", (e) => { pos(e); if (e.pointerType === "touch") { mouse.x = mouse.tx; mouse.y = mouse.ty; } });
-    cv.addEventListener("pointerleave", () => { mouse.tx = mouse.ty = -1e4; });
+    const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener("pointermove", (e) => setHover(...rel(e)));
+    cv.addEventListener("pointerdown", (e) => setHover(...rel(e)));
+    cv.addEventListener("pointerleave", () => { hoverK = hoverLine = null; label.classList.remove("on"); dirty = true; });
     cv.addEventListener("click", (e) => {
-      // pick the line nearest the click right now (lines keep moving between frames)
-      const r = cv.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
-      let pick = null, bd = 18;
-      ys.forEach((pts, i) => { let near = pts[0]; for (const p of pts) if (Math.abs(p[0] - cx) < Math.abs(near[0] - cx)) near = p; const d = Math.abs(near[1] - cy); if (d < bd) { bd = d; pick = lines[i]; } });
-      if (!pick || !window.mktSelect) return;
-      window.mktSelect(pick.t);
+      const { best } = pick(...rel(e));
+      if (!best || !window.mktSelect) return;
+      window.mktSelect(best.t);
       const m = document.getElementById("mkt");
       if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
     });
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
-    if (reduce) draw(0); else requestAnimationFrame(loop);
+    resize(); new ResizeObserver(resize).observe(cv);
+    const loop = (t) => {
+      if (prog < 1) { if (t0 === null) t0 = t; const u = Math.min(1, (t - t0) / 3200); prog = 1 - Math.pow(1 - u, 2); dirty = true; }
+      if (dirty) { draw(); dirty = false; }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
   }
 
   function initChart(D) {
@@ -437,5 +484,37 @@
     addEventListener("pointermove", (e) => { x = e.clientX + 200; y = e.clientY; });
     const follow = () => { cx += (x - cx) * 0.15; cy += (y - cy) * 0.15; if (on) { prev.style.left = cx + "px"; prev.style.top = cy + "px"; } requestAnimationFrame(follow); };
     requestAnimationFrame(follow);
+  }
+})();
+
+// Tabbed sections and the Work filter
+(function () {
+  document.querySelectorAll("[data-tabs]").forEach((box) => {
+    const tabs = [...box.querySelectorAll('[role="tab"]')];
+    const show = (t, focus) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute("aria-controls")).hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(t));
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); show(tabs[(i + d + tabs.length) % tabs.length], true); }
+      });
+    });
+  });
+  const bar = document.querySelector(".work-filter");
+  if (bar) {
+    const items = [...document.querySelectorAll(".h-index li")];
+    bar.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      bar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      const f = b.dataset.filter;
+      items.forEach((li) => li.classList.toggle("is-hidden", f !== "all" && !li.dataset.kind.split(" ").includes(f)));
+      if (window.lenis) window.lenis.resize && window.lenis.resize();
+    }));
   }
 })();
