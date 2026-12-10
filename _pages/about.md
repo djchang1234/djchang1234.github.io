@@ -175,13 +175,19 @@ latest_posts:
   </div>
 </section>
 
-<section data-bg="#ebebeb" class="h-sec" id="research">
+<section data-bg="#eaeaea" class="h-sec h-paper" id="paper">
+  <div class="h-inner">
+    <div class="paper-book" data-compact><h2 class="section-title">Live paper account vs. the S&amp;P 500</h2><p class="pb-note">Loading the paper account…</p></div>
+  </div>
+</section>
+
+<section data-bg="#e3e3e3" class="h-sec" id="research">
   <div class="h-inner">
 {% include research_body.liquid %}
   </div>
 </section>
 
-<section data-bg="#e3e3e3" class="h-work" id="projects">
+<section data-bg="#dcdcdc" class="h-work" id="projects">
   <h2 class="h-head">Projects</h2>
   <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
     <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
@@ -214,7 +220,7 @@ latest_posts:
   </ol>
 </section>
 
-<section data-bg="#dbdbdb" class="h-lab" id="lab">
+<section data-bg="#d5d5d5" class="h-lab" id="lab">
   <h2 class="h-head">Lab</h2>
   <div class="tabs lab-tabs" data-tabs>
     <div class="tabs-bar" role="tablist" aria-label="Lab">
@@ -248,13 +254,13 @@ latest_posts:
   </div>
 </section>
 
-<section data-bg="#d2d2d2" class="h-sec" id="tools">
+<section data-bg="#cecece" class="h-sec" id="tools">
   <div class="h-inner">
 {% include optimizer.liquid %}
   </div>
 </section>
 
-<section data-bg="#c9c9c9" class="h-more">
+<section data-bg="#c7c7c7" class="h-more">
   <ul class="h-more-list">
     {% assign post = site.posts | first %}
     <li id="writing"><span class="m-k">Writing</span><a class="m-main" href="{{ post.url | relative_url }}">{{ post.title }}</a><a class="m-all" href="/blog/">All writing</a></li>

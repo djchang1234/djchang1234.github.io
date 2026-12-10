@@ -1409,3 +1409,13 @@ html.landing-on #navbar { transform: translateY(-110%); opacity: 0; pointer-even
 .about-jump { color: #444; }
 .tabs-bar sup { color: #555; }
 @media (max-width: 800px) { .h-record .b-hatch { display: none; } }
+/* live paper account vs S&P 500 (paper.js) */
+.pb-stats span { text-transform: none; letter-spacing: 0; font-size: .9rem; color: #444; }
+.pb-stats strong { font-size: 1.5rem; }
+.paper-book .up { color: #0b6a3f; }
+.pb-read { font-size: .95rem; color: #333; min-height: 1.5rem; margin: .2rem 0 .3rem; font-variant-numeric: tabular-nums; }
+.pb-read .pb-acc { color: var(--pop-accent); margin-left: .6rem; } .pb-read .pb-mkt { color: #444; margin-left: .6rem; }
+.pb-chart { background: #fff; touch-action: pan-y; }
+.pb-note { color: #555; }
+.h-paper .paper-book { border-top: 0; padding-top: 0; }
+.h-paper .pb-note a { color: #111; text-decoration: underline; text-decoration-color: var(--pop-accent); }
