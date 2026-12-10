@@ -29,8 +29,6 @@ latest_posts:
   limit: 5
 ---
 
-
-
 <div class="landing" id="landing" aria-label="Introduction">
   <div class="ld-inner">
     <img class="ld-logo" src="/assets/img/logo-dc.svg" alt="" width="56" height="56">
@@ -80,62 +78,7 @@ latest_posts:
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
-<section data-bg="#f8f8f8" class="h-record">
-  <h2 class="h-head">Record</h2>
-  <div class="bento">
-    <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
-    <div class="b-cell b-hatch" aria-hidden="true"></div>
-    <div class="b-cell"><strong data-count="240" data-prefix="~">~240</strong><p>return signals tested under pre-registered rules; one survived the sealed holdout</p></div>
-    <div class="b-cell"><strong data-count="12.5" data-suffix="%">12.5%</strong><p>a year net of costs for commodity basis momentum, out of sample (2021–2026)</p></div>
-    <div class="b-cell b-big"><strong data-count="75" data-suffix="+">75+</strong><p>startups sourced as a venture capital analyst at HUCP</p></div>
-    <div class="b-cell b-hatch" aria-hidden="true"></div>
-    <div class="b-cell"><strong>Point72</strong><p>stock pitch competition: FTAI Aviation, long</p></div>
-    <div class="b-cell"><strong>Finalist</strong><p>HFAC Stock Pitch Competition, 2026: Evercore, long, $395 target</p></div>
-    <div class="b-cell"><strong>Top 10</strong><p>Crimson Global Case Competition</p></div>
-    <div class="b-cell b-hatch" aria-hidden="true"></div>
-  </div>
-</section>
-
-<section data-bg="#f1f1f1" class="h-sec" id="research">
-  <div class="h-inner">
-{% include research_body.liquid %}
-  </div>
-</section>
-
-<section data-bg="#ebebeb" class="h-work" id="projects">
-  <h2 class="h-head">Projects</h2>
-  <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
-    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
-  </div>
-  <ol class="h-index">
-  {% assign memos = site.memos | sort: "date" | reverse %}
-  {% for m in memos %}
-    {% assign hasdoc = false %}{% if m.content contains 'class="doc"' or m.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
-    <li data-kind="memo{% if hasdoc %} pdf{% endif %}"><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
-      <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
-      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
-      <span class="i-year">{{ m.date | date: "%Y" }}</span>
-      <span class="i-desc">{{ m.summary | default: m.description | strip_html | truncate: 170 }}</span>
-      <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
-    </a></li>
-  {% endfor %}
-  {% assign nm = memos | size %}
-  {% assign projects = site.projects | sort: "importance" %}
-  {% for p in projects %}
-    {% assign n = forloop.index | plus: nm %}
-    {% assign hasdoc = false %}{% if p.content contains 'class="doc"' or p.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
-    <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
-      <span class="i-title">{{ p.title | split: ':' | first }}</span>
-      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}{% if p.live %} <b class="i-pdf">LIVE</b>{% endif %}</span>
-      <span class="i-year">{{ p.year }}</span>
-      <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
-      {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
-    </a></li>
-  {% endfor %}
-  </ol>
-</section>
-
-<section data-bg="#e3e3e3" class="h-about" id="about">
+<section data-bg="#f8f8f8" class="h-about" id="about">
   <span id="experience" class="anchor-alias" aria-hidden="true"></span>
   <h2 class="h-head">About</h2>
   {% assign S = site.data.cv.cv.sections %}
@@ -214,6 +157,61 @@ latest_posts:
       </div>
     </div>
   </div>
+</section>
+
+<section data-bg="#f1f1f1" class="h-record">
+  <h2 class="h-head">Record</h2>
+  <div class="bento">
+    <div class="b-cell b-big"><div><strong data-count="2">2</strong><span class="b-of"> / 2</span></div><p>stock pitches adopted by Ariel Investments' investment committee</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+    <div class="b-cell"><strong data-count="240" data-prefix="~">~240</strong><p>return signals tested under pre-registered rules; one survived the sealed holdout</p></div>
+    <div class="b-cell"><strong data-count="12.5" data-suffix="%">12.5%</strong><p>a year net of costs for commodity basis momentum, out of sample (2021–2026)</p></div>
+    <div class="b-cell b-big"><strong data-count="75" data-suffix="+">75+</strong><p>startups sourced as a venture capital analyst at HUCP</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+    <div class="b-cell"><strong>Point72</strong><p>stock pitch competition: FTAI Aviation, long</p></div>
+    <div class="b-cell"><strong>Finalist</strong><p>HFAC Stock Pitch Competition, 2026: Evercore, long, $395 target</p></div>
+    <div class="b-cell"><strong>Top 10</strong><p>Crimson Global Case Competition</p></div>
+    <div class="b-cell b-hatch" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section data-bg="#ebebeb" class="h-sec" id="research">
+  <div class="h-inner">
+{% include research_body.liquid %}
+  </div>
+</section>
+
+<section data-bg="#e3e3e3" class="h-work" id="projects">
+  <h2 class="h-head">Projects</h2>
+  <div class="tabs-bar work-filter" role="toolbar" aria-label="Filter work">
+    <button aria-pressed="true" data-filter="all">All</button><button aria-pressed="false" data-filter="memo">Memos</button><button aria-pressed="false" data-filter="research">Research</button><button aria-pressed="false" data-filter="finance">Finance</button><button aria-pressed="false" data-filter="software">Software</button><button aria-pressed="false" data-filter="pdf">With PDF</button>
+  </div>
+  <ol class="h-index">
+  {% assign memos = site.memos | sort: "date" | reverse %}
+  {% for m in memos %}
+    {% assign hasdoc = false %}{% if m.content contains 'class="doc"' or m.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="memo{% if hasdoc %} pdf{% endif %}"><a href="{{ m.url | relative_url }}" data-img="{{ m.img }}">
+      <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
+      <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
+      <span class="i-year">{{ m.date | date: "%Y" }}</span>
+      <span class="i-desc">{{ m.summary | default: m.description | strip_html | truncate: 170 }}</span>
+      <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
+    </a></li>
+  {% endfor %}
+  {% assign nm = memos | size %}
+  {% assign projects = site.projects | sort: "importance" %}
+  {% for p in projects %}
+    {% assign n = forloop.index | plus: nm %}
+    {% assign hasdoc = false %}{% if p.content contains 'class="doc"' or p.content contains 'doc.liquid' %}{% assign hasdoc = true %}{% endif %}
+    <li data-kind="{{ p.category }}{% if hasdoc %} pdf{% endif %}"><a href="{% if p.redirect %}{{ p.redirect | relative_url }}{% else %}{{ p.url | relative_url }}{% endif %}" data-img="{{ p.img }}">
+      <span class="i-title">{{ p.title | split: ':' | first }}</span>
+      <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}{% if p.live %} <b class="i-pdf">LIVE</b>{% endif %}</span>
+      <span class="i-year">{{ p.year }}</span>
+      <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
+      {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
+    </a></li>
+  {% endfor %}
+  </ol>
 </section>
 
 <section data-bg="#dbdbdb" class="h-lab" id="lab">
