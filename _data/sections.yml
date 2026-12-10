@@ -2,6 +2,7 @@
 - { id: about, title: About }
 - { id: experience, title: Experience }
 - { id: projects, title: Work }
+- { id: lab, title: Lab }
 - { title: Research, url: /research/ }
 - { title: Writing, url: /blog/ }
 - { title: Tools, url: /tools/ }

@@ -40,7 +40,7 @@
     const yearIdx = []; dates.forEach((d, k) => { if (k && d.getFullYear() !== dates[k - 1].getFullYear()) yearIdx.push(k); });
 
     let W = 0, H = 0, dpr = 1, gutter = 0, top = 0, band = 0, amp = 0;
-    let hoverK = null, hoverY = null, hoverLine = null, prog = reduce ? 1 : 0, t0 = null, dirty = true;
+    let pressed = null, hoverK = null, hoverY = null, hoverLine = null, prog = reduce ? 1 : 0, t0 = null, dirty = true;
     const geo = [];
     const resize = () => {
       dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
@@ -100,11 +100,16 @@
         ctx.fillStyle = "#111"; ctx.fillRect(tx, 6, tw + 8, 16); ctx.fillStyle = "#fff"; ctx.fillText(txt, tx + 4, 8);
         if (hoverLine) { const i = lines.indexOf(hoverLine), y = geo[i][k]; if (y != null) { ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(X(k), y, 3.5, 0, 7); ctx.fill(); } }
       }
+      if (pressed) { // ripple where the line was pressed
+        const u = (performance.now() - pressed.t) / 450;
+        if (u < 1) { ctx.strokeStyle = ACCENT(); ctx.globalAlpha = 1 - u; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pressed.x, pressed.y, 6 + u * 34, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; dirty = true; }
+        else pressed = null;
+      }
     };
 
-    const pick = (mx, my) => {
-      const k = Math.max(0, Math.min(N - 1, Math.round((mx / (W - gutter)) * (N - 1))));
-      let best = null, bd = 12;
+    const pick = (mx, my, cap = 22) => {
+      const k = Math.max(0, Math.min(N - 1, Math.round((Math.min(mx, W - gutter) / (W - gutter)) * (N - 1))));
+      let best = null, bd = cap;
       lines.forEach((L, i) => { const y = geo[i][k]; if (y != null && Math.abs(y - my) < bd) { bd = Math.abs(y - my); best = L; } });
       return { k, best };
     };
@@ -121,7 +126,7 @@
           label.classList.add("on");
           label.style.transform = `translate(${Math.min(mx + 16, W - label.offsetWidth - 8)}px, ${Math.max(28, my - 38)}px)`;
         } else label.classList.remove("on");
-        cv.style.cursor = best ? "pointer" : "crosshair";
+        cv.style.cursor = "pointer";
       }
     };
     const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -129,11 +134,15 @@
     cv.addEventListener("pointerdown", (e) => setHover(...rel(e)));
     cv.addEventListener("pointerleave", () => { hoverK = hoverLine = null; label.classList.remove("on"); dirty = true; });
     cv.addEventListener("click", (e) => {
-      const { best } = pick(...rel(e));
+      // any click counts: take the nearest line, flash it, then chart it
+      const [cx, cy] = rel(e), { k, best } = pick(cx, cy, Infinity);
       if (!best || !window.mktSelect) return;
+      hoverLine = best; hoverK = k; pressed = { x: X(k), y: geo[lines.indexOf(best)][k] ?? cy, t: performance.now() }; dirty = true;
       window.mktSelect(best.t);
-      const m = document.getElementById("mkt");
-      if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => {
+        const m = document.getElementById("mkt");
+        if (window.lenis) window.lenis.scrollTo(m, { offset: -80 }); else m.scrollIntoView({ behavior: "smooth" });
+      }, 380);
     });
     resize(); new ResizeObserver(resize).observe(cv);
     const loop = (t) => {
@@ -499,6 +508,8 @@
       });
       if (focus) t.focus();
     };
+    box.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => show(document.getElementById(b.dataset.goto), true)));
+    box._show = show;
     tabs.forEach((t, i) => {
       t.addEventListener("click", () => show(t));
       t.addEventListener("keydown", (e) => {
@@ -517,4 +528,85 @@
       if (window.lenis) window.lenis.resize && window.lenis.resize();
     }));
   }
+})();
+
+// "Experience" links open the About box on its Experience tab
+(function () {
+  const tab = document.getElementById("tb-work"), box = tab && tab.closest("[data-tabs]");
+  if (!box) return;
+  const open = () => box._show && box._show(tab);
+  if (location.hash === "#experience") open();
+  document.addEventListener("click", (e) => { const a = e.target.closest('a[href$="#experience"]'); if (a) open(); }, true);
+  addEventListener("hashchange", () => { if (location.hash === "#experience") open(); });
+})();
+
+// Liquid reveal: a gooey blob follows the cursor and uncovers the second photo.
+// The blob is drawn into a small mask, thresholded (that is what makes the
+// edges merge like liquid), then scaled up as an alpha mask over the photo.
+(function () {
+  document.querySelectorAll("[data-liquid]").forEach((fig) => {
+    const cv = fig.querySelector(".lq-top"), ctx = cv.getContext("2d");
+    const img = new Image(); img.src = cv.dataset.src;
+    const m = document.createElement("canvas"), mx = m.getContext("2d", { willReadFrequently: true });
+    const SC = 0.25; let W = 0, H = 0, dpr = 1, pts = [], running = false, last = null, idleT = 0;
+    const size = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2); W = fig.clientWidth; H = fig.querySelector(".lq-base").clientHeight || fig.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+      m.width = Math.max(1, Math.round(W * SC)); m.height = Math.max(1, Math.round(H * SC));
+    };
+    const add = (x, y, boost) => {
+      if (last) { const dx = x - last[0], dy = y - last[1], d = Math.hypot(dx, dy), n = Math.min(6, Math.floor(d / 14));
+        for (let i = 1; i <= n; i++) pts.push({ x: last[0] + dx * i / (n + 1), y: last[1] + dy * i / (n + 1), t: performance.now(), r: 0.9 }); }
+      pts.push({ x, y, t: performance.now(), r: boost || 1 }); last = [x, y];
+      if (!running) { running = true; requestAnimationFrame(frame); }
+    };
+    const R = () => Math.max(60, Math.min(W, H) * 0.23), LIFE = 1700;
+    let inside = false, head = null, target = null;
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+    function frame(now) {
+      // the head eases toward the cursor like a spring, leaving a trail of drops behind it
+      if (inside && target) {
+        if (!head) head = { x: target[0], y: target[1], vx: 0, vy: 0 };
+        head.vx = head.vx * 0.72 + (target[0] - head.x) * 0.09; head.vy = head.vy * 0.72 + (target[1] - head.y) * 0.09;
+        head.x += head.vx; head.y += head.vy;
+        const sp = Math.hypot(head.vx, head.vy);
+        pts.push({ x: head.x, y: head.y, t: now, r: 1.05 + Math.min(0.35, sp / 60) });
+      }
+      pts = pts.filter((p) => now - p.t < LIFE);
+      mx.clearRect(0, 0, m.width, m.height);
+      pts.forEach((p, i) => {
+        const age = (now - p.t) / LIFE, grow = Math.min(1, (now - p.t) / 160);
+        const r = R() * SC * p.r * grow * (1 - age * age) * (1 + 0.12 * Math.sin(now / 180 + i));
+        if (r <= 0.5) return;
+        const g = mx.createRadialGradient(p.x * SC, p.y * SC, 0, p.x * SC, p.y * SC, r);
+        g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        mx.fillStyle = g; mx.beginPath(); mx.arc(p.x * SC, p.y * SC, r, 0, 7); mx.fill();
+      });
+      const id = mx.getImageData(0, 0, m.width, m.height), a = id.data;
+      for (let i = 3; i < a.length; i += 4) { const v = a[i] / 255; a[i] = v < 0.32 ? 0 : v > 0.4 ? 255 : ((v - 0.32) / 0.08) * 255; }
+      mx.putImageData(id, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, W, H);
+      if (img.complete && img.naturalWidth) {
+        const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), iw = img.naturalWidth * s, ih = img.naturalHeight * s;
+        ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+        ctx.globalCompositeOperation = "destination-in"; ctx.imageSmoothingEnabled = true; ctx.drawImage(m, 0, 0, W, H);
+      }
+      if (pts.length > 240) pts.splice(0, pts.length - 240);
+      if (pts.length || inside) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, W, H); }
+    }
+    const rel = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    fig.addEventListener("pointerenter", (e) => { inside = true; target = rel(e); head = null; fig.classList.add("touched"); kick(); });
+    fig.addEventListener("pointermove", (e) => { inside = true; target = rel(e); kick(); });
+    fig.addEventListener("pointerdown", (e) => { inside = true; target = rel(e); last = null; add(...target, 1.6); fig.classList.add("touched"); kick(); });
+    fig.addEventListener("pointerleave", () => { inside = false; head = null; last = null; });
+    fig.addEventListener("pointerup", (e) => { if (e.pointerType === "touch") { inside = false; head = null; } });
+    img.onload = size; new ResizeObserver(size).observe(fig); size();
+    // a short self-demo the first time the photo scrolls into view
+    new IntersectionObserver(([e], o) => {
+      if (!e.isIntersecting || matchMedia("(prefers-reduced-motion: reduce)").matches) return; o.disconnect();
+      let k = 0; const demo = () => { if (fig.classList.contains("touched") || k > 40) return; const t = k / 40;
+        add(W * (0.25 + 0.5 * t), H * (0.45 + 0.18 * Math.sin(t * 6.3))); k++; setTimeout(demo, 30); };
+      setTimeout(() => { last = null; demo(); }, 600);
+    }, { threshold: 0.6 }).observe(fig);
+  });
 })();

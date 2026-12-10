@@ -29,9 +29,9 @@ latest_posts:
   limit: 5
 ---
 
-<section class="h-hero" id="top"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: fifty-four stocks, one line each, weekly since Dec 2021, best five-year return at the top. Crimson: ones I've pitched. Hover to read any week; click to chart it.</span></section>
 
-<section class="h-hero2">
+
+<section class="h-hero2 h-top" id="top">
   <div class="h-intro">
     <h1 class="h-name" aria-label="Daniel Chang"><span class="h-word">Daniel</span> <span class="h-word">Chang</span></h1>
     <svg class="h-spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0Z"/></svg>
@@ -47,6 +47,11 @@ latest_posts:
     </div>
   </div>
 
+</section>
+
+<section class="h-hero" id="field"><canvas id="heroField" aria-label="Fifty-four stocks' five-year price paths"></canvas><div class="h-field-label" id="heroLabel"></div><span class="h-hero-tag">Fig. 1: fifty-four stocks, one line each, weekly since Dec 2021, best five-year return at the top. Crimson: ones I've pitched. Hover to read any week; click to chart it.</span></section>
+
+<section class="h-hero2 h-mktwrap">
   <div class="mkt" id="mkt">
     <div class="mkt-top">
       <div class="mkt-chips" role="tablist" aria-label="Choose a ticker"></div>
@@ -63,41 +68,43 @@ latest_posts:
     <div class="mkt-foot"><span id="mktHint">Hover to read a date. Click and drag to measure a move. Crimson flags mark my pitches.</span><span id="mktAsof"></span></div>
   </div>
 </section>
-<script>window.PITCHES = [{% for m in site.memos %}{"t": "{{ m.ticker }}", "date": "{{ m.date | date: '%Y-%m-%d' }}", "price": "{{ m.price }}", "rec": "{{ m.rec }}", "url": "{{ m.url | relative_url }}"}{% unless forloop.last %},{% endunless %}{% endfor %}];</script>
+<script>window.PITCHES = [{% for m in site.memos %}{"t": "{{ m.ticker }}", "date": "{{ m.date | date: '%Y-%m-%d' }}", "price": "{{ m.price }}", "target": "{{ m.target }}", "upside": "{{ m.upside }}", "company": "{{ m.company }}", "rec": "{{ m.rec }}", "url": "{{ m.url | relative_url }}"}{% unless forloop.last %},{% endunless %}{% endfor %}];</script>
 
 <div class="h-tape" data-tape aria-label="Weekly returns"><div class="h-tape-track"></div></div>
 
 <section class="h-about" id="about">
+  <span id="experience" class="anchor-alias" aria-hidden="true"></span>
   <div class="h-label">About</div>
-  <div class="h-about-body">
-    <img class="h-photo reveal" src="/assets/img/prof_pic.jpg" alt="Daniel Chang">
-    <div class="h-about-text">
-<p class="reveal h-lede">I study Applied Mathematics and Economics at Harvard and care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
-<ul class="h-facts reveal">
-  <li><span>Now</span><div>Venture capital analyst, Harvard Undergraduate Capital Partners</div></li>
-  <li><span>Before</span><div>Investment research intern, Ariel Investments</div></li>
-  <li><span>Building</span><div><a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, ~240 return signals tested, one live</div></li>
-  <li><span>Pitched</span><div><a href="/research/evercore/">Evercore</a> (HFAC finalist) · <a href="/research/ftai/">FTAI</a> (Point72)</div></li>
-  <li><span>Outside</span><div>Golf (2x state qualifier), poker, mechanical watches; Korean and Spanish</div></li>
-</ul>
-</div>
-  </div>
-</section>
-
-<section class="h-exp" id="experience">
-  <div class="h-label">Experience</div>
   {% assign S = site.data.cv.cv.sections %}
-  <div class="tabs" data-tabs>
-    <div class="tabs-bar" role="tablist" aria-label="Background">
-      <button role="tab" aria-selected="true" aria-controls="tp-work" id="tb-work">Roles <sup>{{ S.Experience | size }}</sup></button>
+  <div class="tabs about-tabs" data-tabs>
+    <div class="tabs-bar" role="tablist" aria-label="About and résumé">
+      <button role="tab" aria-selected="true" aria-controls="tp-about" id="tb-about">About</button>
+      <button role="tab" aria-selected="false" aria-controls="tp-work" id="tb-work" tabindex="-1">Experience <sup>{{ S.Experience | size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-edu" id="tb-edu" tabindex="-1">Education <sup>{{ S.Education | size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-comp" id="tb-comp" tabindex="-1">Competitions <sup>{{ S["Competitions and Programs"] | size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-lead" id="tb-lead" tabindex="-1">Leadership <sup>{{ S.Leadership | size | plus: S.Athletics.size }}</sup></button>
       <button role="tab" aria-selected="false" aria-controls="tp-skills" id="tb-skills" tabindex="-1">Skills</button>
-      <a class="tabs-more" href="/cv/">Full CV →</a>
+      <a class="tabs-more" href="/cv/">Printable CV →</a>
     </div>
     <div class="tabs-panels">
-      <div class="tab-panel on" role="tabpanel" id="tp-work" aria-labelledby="tb-work">
+      <div class="tab-panel on" role="tabpanel" id="tp-about" aria-labelledby="tb-about">
+        <div class="h-about-body">
+          <figure class="liquid" data-liquid>
+            <img class="lq-base" src="/assets/img/prof_pic.jpg" alt="Daniel Chang in a suit">
+            <canvas class="lq-top" data-src="/assets/img/about_alt.jpg" aria-hidden="true"></canvas>
+            <figcaption>Move over the photo</figcaption>
+          </figure>
+          <div class="h-about-text">
+<p class="reveal">I'm a first-year at Harvard studying Applied Mathematics and Economics. I care most about public equities and asset pricing: what a business is worth, and why markets price risk the way they do.</p>
+<p class="reveal"><strong>Now.</strong> I'm a venture capital analyst at Harvard Undergraduate Capital Partners, where I source early-stage companies (75+ so far) and work on diligence. This fall I also interned at Dataspace AI. On my own I run <a href="/projects/1_footnote_alpha/">Footnote Alpha</a>, a research system that has tested about 240 equity return signals under pre-registered rules; one strategy survived its sealed holdout and has been paper trading since November.</p>
+<p class="reveal"><strong>Investing.</strong> This past May I interned at Ariel Investments in Chicago, where I built three-statement models and DCFs on FactSet and pitched two stocks to the investment committee; the firm bought both. Since then I've pitched <a href="/research/ftai/">FTAI Aviation</a> in Point72's stock pitch competition, and <a href="/research/evercore/">Evercore</a>, which made the final of the Harvard Financial Analysts Club's stock pitch competition. I'm also part of Celadon Capital's Asian Leadership Initiative.</p>
+<p class="reveal"><strong>Research.</strong> Before college I worked at the University of Chicago: as a research assistant to Professor Ali Hortaçsu on how insurance companies invest in money market funds; at Booth's Roman Family Center for Decision Research, where I designed my own study of Buy Now, Pay Later adoption; and at Professor James Heckman's Center for the Economics of Human Development. I took finance and statistics courses at Booth through dual enrollment.</p>
+<p class="reveal"><strong>Otherwise.</strong> I play golf (two-time state qualifier, and I coach younger players), poker, pickleball and too much fantasy football, and I like mechanical watches. I speak Korean and Spanish.</p>
+<p class="about-jump">Résumé, right here: <button type="button" data-goto="tb-work">Experience</button><button type="button" data-goto="tb-edu">Education</button><button type="button" data-goto="tb-comp">Competitions</button><button type="button" data-goto="tb-skills">Skills</button></p>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tp-work" aria-labelledby="tb-work" hidden>
         {% assign t0 = 2024 | times: 12 | plus: 5 %}{% assign t1 = 2027 | times: 12 | plus: 0 %}{% assign span = t1 | minus: t0 %}
         {% assign nowm = site.time | date: "%Y" | times: 12 | plus: 0 %}{% assign nowmm = site.time | date: "%m" | plus: 0 | minus: 1 %}{% assign nowm = nowm | plus: nowmm %}
   <div class="tl">
@@ -113,6 +120,15 @@ latest_posts:
           </div>
         {% endfor %}
       </div>
+              <ol class="roles">
+        {% for e in S.Experience %}
+          <li>
+            <div class="rl-when">{% if e.date %}{{ e.date | append: "-01" | date: "%b %Y" }}{% else %}{{ e.start_date | append: "-01" | date: "%b %Y" }} – {% if e.end_date == "present" %}now{% else %}{{ e.end_date | append: "-01" | date: "%b %Y" }}{% endif %}{% endif %}</div>
+            <div><strong>{{ e.company }}</strong> <em>{{ e.position }}</em>
+              <ul>{% for h in e.highlights limit: 2 %}<li>{{ h }}</li>{% endfor %}</ul></div>
+          </li>
+        {% endfor %}
+        </ol>
       </div>
       <div class="tab-panel" role="tabpanel" id="tp-edu" aria-labelledby="tb-edu" hidden>
         <ol class="tab-rows">
@@ -150,6 +166,40 @@ latest_posts:
   </div>
 </section>
 
+<section class="h-lab" id="lab">
+  <div class="h-label">Lab</div>
+  <div class="tabs lab-tabs" data-tabs>
+    <div class="tabs-bar" role="tablist" aria-label="Lab">
+      <button role="tab" aria-selected="true" aria-controls="tp-map" id="tb-map">Market map</button>
+      <button role="tab" aria-selected="false" aria-controls="tp-noise" id="tb-noise" tabindex="-1">Noise machine</button>
+      <button role="tab" aria-selected="false" aria-controls="tp-since" id="tb-since" tabindex="-1">Since the pitch</button>
+      <button role="tab" aria-selected="false" aria-controls="tp-cloud" id="tb-cloud" tabindex="-1">Risk cloud <sup>3D</sup></button>
+    </div>
+    <div class="tabs-panels">
+      <div class="tab-panel lab-panel" role="tabpanel" id="tp-map" aria-labelledby="tb-map">
+        <div class="lab-text"><h3>Market map</h3><p>The fifty-four stocks from the top of the page, one tile each, sorted by how they did over the period you pick. Green rose, crimson fell; the deeper the color, the bigger the move. Click a tile to chart it.</p>
+          <div class="lab-seg" data-map-range><button data-w="4">1M</button><button data-w="13">3M</button><button data-w="52" class="on">1Y</button><button data-w="0">5Y</button></div>
+          <p class="lab-note" id="mapNote"></p></div>
+        <div class="map-grid" id="mapGrid"></div>
+      </div>
+      <div class="tab-panel lab-panel" role="tabpanel" id="tp-noise" aria-labelledby="tb-noise" hidden>
+        <div class="lab-text"><h3>Noise machine</h3><p>Press run and it invents 240 trading strategies made of pure coin flips: twenty years of random monthly returns with no edge at all. Each lands in the histogram at its t-statistic. Around one in twenty clears the textbook bar of 2. That is why <a href="/projects/1_footnote_alpha/">Footnote Alpha</a> counts every test and asks for 3.</p>
+          <div class="lab-seg"><button id="noiseRun" class="on">Run 240 strategies</button></div>
+          <dl class="lab-stats" id="noiseStats"></dl></div>
+        <div class="lab-canvas"><canvas id="noiseCv" aria-label="Histogram of t-statistics from random strategies"></canvas></div>
+      </div>
+      <div class="tab-panel lab-panel" role="tabpanel" id="tp-since" aria-labelledby="tb-since" hidden>
+        <div class="lab-text"><h3>Since the pitch</h3><p>How my published pitches have done since the day I pitched them, against the S&amp;P 500 over the same weeks and against the upside we argued for. Total returns from weekly data, so a few days of rounding either way. A short window says little about whether the thesis was right.</p><p class="lab-note" id="sinceNote"></p></div>
+        <div class="since" id="sinceBox"></div>
+      </div>
+      <div class="tab-panel lab-panel" role="tabpanel" id="tp-cloud" aria-labelledby="tb-cloud" hidden>
+        <div class="lab-text"><h3>Risk cloud</h3><p>Every stock as a point in three dimensions: yearly return, volatility and beta to the S&amp;P 500, all over the last five years. Drag to turn it. The cloud shows the trade-off the textbook promises (more risk, more return) is loose in practice: plenty of volatile names went nowhere.</p><p class="lab-note">Drag to rotate · hover a point · click to chart</p></div>
+        <div class="lab-canvas cloud"><canvas id="cloudCv" aria-label="3D scatter of stocks by return, volatility and beta"></canvas><div class="h-field-label" id="cloudLabel"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="h-tape" data-tape aria-hidden="true"><div class="h-tape-track"></div></div>
 
 <section class="h-work" id="projects">
@@ -168,6 +218,7 @@ latest_posts:
       <span class="i-title">{{ m.company }} <em>({{ m.ticker }})</em></span>
       <span class="i-kind"><span class="pill pill-{{ m.rec | downcase }}">{{ m.rec }}</span> memo{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
       <span class="i-year">{{ m.date | date: "%Y" }}</span>
+      <span class="i-desc">{{ m.summary | default: m.description | strip_html | truncate: 170 }}</span>
       <img class="i-thumb" src="{{ m.img }}" alt="" loading="lazy">
     </a></li>
   {% endfor %}
@@ -181,6 +232,7 @@ latest_posts:
       <span class="i-title">{{ p.title | split: ':' | first }}</span>
       <span class="i-kind">{{ p.category }}{% if hasdoc %} <b class="i-pdf">PDF</b>{% endif %}</span>
       <span class="i-year">{{ p.year }}</span>
+      <span class="i-desc">{{ p.description | strip_html | truncate: 170 }}</span>
       {% if p.img %}<img class="i-thumb" src="{{ p.img }}" alt="" loading="lazy">{% endif %}
     </a></li>
   {% endfor %}
